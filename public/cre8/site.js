@@ -365,6 +365,13 @@ function cre8Live(form){
   })();
   function checkTiming(){
     var n = parseInt(qty.value, 10) || 0;
+    var sd = document.getElementById('sameDay');
+    if(sd && sd.checked){
+      var m = n > SMALL_ORDER ? 'Same-day rush covers 5 pieces or fewer. For a bigger order, call or text 732-720-9211 and we will tell you the fastest date we can do.'
+        : (new Date().getHours() >= 12 ? 'It is past 12 PM, so a same-day order placed now is for tomorrow. Call or text 732-720-9211 to check if we can still fit you in today.'
+        : 'Same-day request noted. We will call or text you to confirm before you pay the $35 rush fee.');
+      rushNote.textContent = m; rushNote.classList.remove('hidden'); return;
+    }
     if(!needBy.value){ rushNote.classList.add('hidden'); return; }
     var picked = new Date(needBy.value + 'T00:00:00');
     var msg = '';
@@ -374,6 +381,7 @@ function cre8Live(form){
     rushNote.classList.toggle('hidden', !msg);
   }
   needBy.addEventListener('change', checkTiming);
+  var sdBox = document.getElementById('sameDay'); if(sdBox) sdBox.addEventListener('change', checkTiming);
   qty.addEventListener('input', checkTiming);
 
   /* ===== Mockup: see the design on the garment, at real size =====

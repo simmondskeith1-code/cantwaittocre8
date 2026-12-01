@@ -107,6 +107,7 @@ function parseDetails(b) {
     contact_preference: line(b.contact_preference, 20),
     referral: line(b.referral, 60),
     own_item: line(b.own_item, 200), // customer's own product to brand
+    same_day: b.same_day === 'yes' ? 'Requested (+$35 rush fee, confirm by phone)' : '',
     drink_sizes: list(b.drink_size, 4).filter((x) => ['11 oz mug', '20 oz tumbler', '30 oz tumbler', '40 oz tumbler'].includes(x)), // drinkware orders
     phone_model: line(b.phone_model, 80), // phone case orders: which phone
     phone_case_style: b.phone_case_style === '3D raised texture' ? '3D raised texture' : (b.phone_case_style ? '2D flat print' : ''),
@@ -133,7 +134,7 @@ function summaryRows(q) {
     ['Best way to reach', d.contact_preference], ['For', d.occasion], ['Products', (d.products || []).join(', ')],
     ['Method', d.method], ['Print finish', d.finish], ['Their own item', d.own_item], ['Drinkware sizes', (d.drink_sizes || []).join(', ')], ['Phone model', d.phone_model], ['Case style', d.phone_case_style], ['Garment', garment], ['Garment color', d.garment_color],
     ['Print locations', (d.locations || []).join(', ')], ['Sizes', sizes], ['Quantity', q.quantity],
-    ['Need by', q.need_by ? new Date(q.need_by).toISOString().slice(0, 10) : ''], ['Budget', d.budget],
+    ['Need by', q.need_by ? new Date(q.need_by).toISOString().slice(0, 10) : ''], ['Same-day rush', d.same_day], ['Budget', d.budget],
     ['Pickup or ship', d.delivery],
     ['Ship to', d.ship_to ? [d.ship_to.line1, d.ship_to.line2, d.ship_to.city + ', ' + d.ship_to.state + ' ' + d.ship_to.zip].filter(Boolean).join(', ') + (d.ship_to.checked ? ' (checked with USPS)' : '') : ''],
     ['Shipping estimate', d.ship_estimate_cents != null ? '$' + (d.ship_estimate_cents / 100).toFixed(2) + ' USPS Ground Advantage' + (d.ship_packages > 1 ? ', ' + d.ship_packages + ' boxes' : '') + (d.ship_lb ? ', about ' + d.ship_lb + ' lb' : '') + ' (estimate; check the real weight before invoicing)' : ''], ['Design status', d.design_status], ['Heard about us', d.referral],
