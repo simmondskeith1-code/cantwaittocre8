@@ -183,9 +183,10 @@ async function sendShopAlert(pool, q) {
     '<p style="margin:14px 0 6px"><b>Files:</b> ' + esc(fileNote) + '</p>' +
     (files.length ? '<ul style="margin:0 0 14px">' + files.map((f) => '<li>' + esc(f.name) + ' (' + Math.round(f.size / 1024) + 'KB)</li>').join('') + '</ul>' : '') +
     '<p><a href="' + esc(ADMIN_URL()) + '" style="display:inline-block;background:#111;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:700">Open Cre8 Admin</a></p>' +
-    '<p style="color:#666;font-size:13px">Reply to this email to answer the customer directly.</p></div>';
+    '<p style="color:#666;font-size:13px">' + (q.email ? 'Reply to this email to answer the customer directly.' : '<b>No email given. Text or call ' + esc(q.phone) + '.</b>') + '</p></div>';
   const txt = 'New quote request #' + q.id + '\n\n' + d.idea + '\n\n' + rows.map((r) => r[0] + ': ' + r[1]).join('\n') + '\n\nFiles: ' + fileNote + '\n' + files.map((f) => '- ' + f.name).join('\n') + '\n\nAdmin: ' + ADMIN_URL();
-  const payload = { to: [NOTIFY()], reply_to: q.email, subject, html, text: txt };
+  const payload = { to: [NOTIFY()], subject, html, text: txt };
+  if (q.email) payload.reply_to = q.email;
   if (attachments.length) payload.attachments = attachments;
   let ok = await resend(payload);
   if (!ok && attachments.length) { delete payload.attachments; payload.html = payload.html.replace('Attached to this email.', 'Could not attach, open the admin page.'); ok = await resend(payload); }
@@ -193,6 +194,7 @@ async function sendShopAlert(pool, q) {
 }
 
 async function sendCustomerConfirm(q) {
+  if (!q.email) return true; // phone-only request: we text them instead
   const first = String(q.name || '').trim().split(/\s+/)[0] || 'there';
   const d = q.details || {};
   const html = '<div style="background:#fbf8f3;padding:24px 12px"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e6e0d6;border-radius:14px;padding:26px 22px;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#111">' +
@@ -331,10 +333,12 @@ function routes(app, pool, ADMIN_KEY) {
     const email = cleanEmail(b.email), name = line(b.name, 120);
     const details = parseDetails(b);
     if (!name) return res.status(400).json({ error: 'name', message: 'Add your name.' });
-    if (!email) return res.status(400).json({ error: 'email', message: 'Add a valid email so we can send your quote.' });
+    const phoneDigits = String(b.phone || '').replace(/\D/g, '');
+    if (b.email && !email) return res.status(400).json({ error: 'email', message: 'Check your email address.' });
+    if (!email && phoneDigits.length < 10) return res.status(400).json({ error: 'email', message: 'Add a phone number or email so we can send your mockup.' });
     if (details.idea.length < 5) return res.status(400).json({ error: 'idea', message: 'Tell us what you want to create.' });
     if (b.rights_confirmed !== 'yes' && b.rights_confirmed !== true) return res.status(400).json({ error: 'rights', message: 'Confirm you have permission to use the artwork.' });
-    if (limited('ip:' + String(req.ip || ''), 12) || limited('em:' + email, 6)) return res.status(429).json({ error: 'busy', message: 'Too many requests. Try again in an hour or text us.' });
+    if (limited('ip:' + String(req.ip || ''), 12) || limited('em:' + (email || phoneDigits), 6)) return res.status(429).json({ error: 'busy', message: 'Too many requests. Try again in an hour or text us.' });
     const needBy = /^\d{4}-\d{2}-\d{2}$/.test(String(b.need_by || '')) ? b.need_by : null;
     if (details.delivery === 'Ship it to me') {
       const a = ship.cleanShipTo(b);
@@ -350,7 +354,7 @@ function routes(app, pool, ADMIN_KEY) {
       await ensureTables(pool);
       const r = await pool.query(
         'INSERT INTO cre8_quotes (token, name, email, phone, organization, quantity, need_by, details) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id',
-        [token, name, email, line(b.phone, 40), line(b.organization, 140), int(b.quantity, 1000000), needBy, details]
+        [token, name, email || '', line(b.phone, 40), line(b.organization, 140), int(b.quantity, 1000000), needBy, details]
       );
       res.json({ ok: true, id: r.rows[0].id, token });
     } catch (e) { console.error('cre8: save failed', e.message); res.status(500).json({ error: 'failed', message: 'Could not save right now. Try again in a minute.' }); }

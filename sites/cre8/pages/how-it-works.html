@@ -29,16 +29,7 @@
         <p class="req-count" id="reqCount" aria-live="polite"></p>
 
         <fieldset>
-          <legend><span class="n">1</span>Your idea</legend>
-          <p class="hint">Describe it like you are telling a friend. What is it for, who is it for, how should it feel?</p>
-          <div class="field">
-            <label for="idea">Describe what you want to create <span class="req">*</span></label>
-            <textarea id="idea" name="idea" required placeholder="Example: 40 black hoodies for our family reunion. Big logo on the back with the family name and year, small heart on the front left chest. Want it to look clean and premium."></textarea>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend><span class="n">2</span>What are we decorating?</legend>
+          <legend><span class="n">1</span>What are we decorating?</legend>
           <p class="hint">Pick everything that applies.</p>
           <div id="productChips" class="chip-groups">
             <div class="chip-group" role="group" aria-label="Apparel"><p class="cg-t">Apparel</p><div class="chips"><label class="chip"><input type="checkbox" name="product[]" value="Apparel" data-apparel><span>Shirts, hoodies and more</span></label><label class="chip"><input type="checkbox" name="product[]" value="Hats" data-apparel><span>Hats</span></label><label class="chip"><input type="checkbox" name="product[]" value="Beanies" data-apparel><span>Beanies</span></label></div></div>
@@ -73,15 +64,28 @@
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend><span class="n">2</span>Tell us your idea</legend>
+          <p class="hint">Describe it like you are telling a friend. What is it for, who is it for, how should it feel?</p>
+          <div class="field">
+            <label for="idea">Describe what you want to create <span class="req">*</span></label>
+            <textarea id="idea" name="idea" required placeholder="Example: 40 black hoodies for our family reunion. Big logo on the back with the family name and year, small heart on the front left chest. Want it to look clean and premium."></textarea>
+          </div>
+        </fieldset>
+
         <fieldset id="garmentSection" class="hidden">
           <legend><span class="n">3</span>Garment details</legend>
-          <p class="hint">Have a favorite blank? Pick it. No preference? Choose "Recommend one for me."</p>
-          <div class="row">
+          <p class="hint">No need to know brands. Tell us a color and where it goes, and we recommend the blank.</p>
+          <div class="field">
+              <label for="garmentColor">Garment color</label>
+              <input type="text" id="garmentColor" name="garment_color" placeholder="Example: Black, Heather Grey">
+            </div>
+          <details class="mock-more">
+            <summary>Have a favorite brand? Pick it (optional)</summary>
             <div class="field">
               <label for="garment">Garment brand and style</label>
               <select id="garment" name="garment">
-                <option value="">Select a garment</option>
-                <option>Recommend one for me</option>
+                <option selected>Recommend one for me</option>
                 <optgroup label="T-Shirts">
                   <option>Bella+Canvas 3001 Unisex Jersey Tee</option>
                   <option>Bella+Canvas 3413 Triblend Tee</option>
@@ -110,15 +114,11 @@
                 <option value="Other">Other (type it below)</option>
               </select>
             </div>
-            <div class="field">
-              <label for="garmentColor">Garment color</label>
-              <input type="text" id="garmentColor" name="garment_color" placeholder="Example: Black, Heather Grey">
-            </div>
-          </div>
           <div class="field hidden" id="otherGarmentWrap">
             <label for="otherGarment">Which brand or style?</label>
             <input type="text" id="otherGarment" name="garment_other" placeholder="Example: Carhartt K87, Lane Seven LS14001">
           </div>
+          </details>
           <div class="field">
             <label>Print locations</label>
             <div class="chips">
@@ -132,8 +132,8 @@
             </div>
           </div>
           <p class="hint hidden" id="oneSize">Hats and beanies are one size. Just tell us how many in quantity below.</p>
-          <div class="field" id="sizeField">
-            <label>Size breakdown</label>
+          <details class="field mock-more" id="sizeField">
+            <summary>Know the sizes? Split them out (optional, or tell us later)</summary>
             <div class="sizes" id="sizes">
               <div class="field size-more"><label for="s-ys">Youth S</label><input type="number" min="0" id="s-ys" name="size_youth_s" placeholder="0"></div>
               <div class="field size-more"><label for="s-ym">Youth M</label><input type="number" min="0" id="s-ym" name="size_youth_m" placeholder="0"></div>
@@ -148,7 +148,7 @@
             </div>
             <button type="button" class="link-btn" id="moreSizes" aria-expanded="false">Youth and 2XL+ sizes</button>
             <p class="total">Total pieces: <b id="sizeTotal">0</b></p>
-          </div>
+          </details>
         </fieldset>
 
         <fieldset>
@@ -166,8 +166,8 @@
         </fieldset>
 
         <fieldset id="mockSection" class="hidden">
-          <legend><span class="n" data-step>5</span>See it on your garment</legend>
-          <p class="hint">Pick the garment and color, then drag your design where you want it and set the size. Sizes are in real inches on an adult large. We use this as your placement guide and confirm everything on your proof.</p>
+          <legend><span class="opt-tag">Optional</span>See it on your garment</legend>
+          <p class="hint">Want to see it first? Drag your design where you want it. Skip this and we place it for you on your free mockup.</p>
           <div class="mock-empty" id="mockEmpty">Upload a PNG, JPG, WEBP or SVG above to try it on. (PDF, AI and PSD files can't be previewed here, but we will still use them.)</div>
           <div class="mock-wrap hidden" id="mockWrap">
             <div class="mock-controls">
@@ -233,8 +233,8 @@
         </fieldset>
 
         <fieldset id="engraveSection" class="hidden">
-          <legend><span class="n" data-step>5</span>See your engraving</legend>
-          <p class="hint">Pick an item, type your text or use the logo you uploaded, and watch it engrave as you type. Drag it where you want it. Sizes are in real inches. We confirm everything on your proof.</p>
+          <legend><span class="opt-tag">Optional</span>See your engraving</legend>
+          <p class="hint">Want to see it first? Type your text and watch it engrave. Skip this and we lay it out for you on your free mockup.</p>
           <div class="mock-wrap">
             <div class="mock-controls">
               <div class="field"><label>Item</label><div class="seg seg-wrap" id="egProducts"></div></div>
@@ -280,7 +280,7 @@
               <input type="date" id="needBy" name="need_by">
             </div>
           </div>
-          <label class="check" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="sameDay" name="same_day" value="yes" style="margin-top:4px"> <span><b>I need it today: same-day rush, +$35*</b><br><small>*Same-day depends on the time of day, the size of the job and what it needs. Your order and mockup approval must be in before 12 PM, and same-day is only confirmed once we call or text you back. Adds a $35 rush fee, on orders of 5 pieces or fewer.</small></span></label>
+          <label class="check" style="margin-top:12px;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="sameDay" name="same_day" value="yes" style="margin-top:4px"> <span><b>I need it today: same-day rush, +$35*</b><br><small>*Before 12 PM, 5 pieces or fewer. Confirmed only when we call or text you back. <a href="#faq-sameday" data-faq>Details</a></small></span></label>
           <div id="rushNote" class="alert hidden"></div>
           <div class="field" style="margin-top:16px">
               <label for="delivery">Pickup or shipping?</label>
@@ -367,20 +367,20 @@
         </details>
 
         <fieldset>
-          <legend><span class="n" data-step>6</span>Your contact info</legend>
+          <legend><span class="n" data-step>6</span>Where do we send your mockup?</legend>
           <div class="field"><label for="name">Full name <span class="req">*</span></label><input type="text" id="name" name="name" required autocomplete="name"></div>
-          <div class="row">
-            <div class="field"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" name="email" required autocomplete="email"></div>
-            <div class="field"><label for="phone">Phone</label><input type="tel" id="phone" name="phone" autocomplete="tel"></div>
-          </div>
           <div class="field">
-              <label>Best way to reach you</label>
+              <label>Best way to send your mockup</label>
               <div class="chips">
-                <label class="chip"><input type="radio" name="contact_preference" value="Text"><span>Text</span></label>
+                <label class="chip"><input type="radio" name="contact_preference" value="Text" checked><span>Text</span></label>
                 <label class="chip"><input type="radio" name="contact_preference" value="Call"><span>Call</span></label>
-                <label class="chip"><input type="radio" name="contact_preference" value="Email" checked><span>Email</span></label>
+                <label class="chip"><input type="radio" name="contact_preference" value="Email"><span>Email</span></label>
               </div>
             </div>
+          <div class="row">
+            <div class="field"><label for="phone">Phone</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></div>
+            <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email"></div>
+          </div>
           <div class="field">
             <label class="chip" style="display:flex;gap:10px;align-items:flex-start;font-weight:500">
               <input type="checkbox" name="rights_confirmed" id="rights" value="yes" style="position:static;opacity:1;pointer-events:auto;margin-top:4px">
@@ -401,7 +401,7 @@
       <div class="success hidden" id="success">
         <div class="big">🎉</div>
         <h2>Got it. We can't wait to create this.</h2>
-        <p class="sub" style="margin:10px auto 0">Your request number is <b id="quoteNum"></b>. A confirmation is in your inbox, and your mockup and quote are coming, usually within 1 business day.</p>
+        <p class="sub" style="margin:10px auto 0">Your request number is <b id="quoteNum"></b>. <span id="confirmWhere">A confirmation is in your inbox, and your</span> mockup and quote are coming, usually within 1 business day.</p>
       </div>
     </div>
   </div>
