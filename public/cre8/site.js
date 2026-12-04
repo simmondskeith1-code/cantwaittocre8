@@ -1020,7 +1020,7 @@ function cre8Live(form){
   /* Same phone rule as the contact page: Text or Call needs a number */
   (function(){
     var ph = document.getElementById('phone'); if(!ph) return;
-    var em = document.getElementById('email'); var rule = function(){ var p = form.querySelector('input[name=contact_preference]:checked'); ph.required = !!(p && p.value !== 'Email'); if(em) em.required = !ph.required; var l = ph.closest('.field').querySelector('label'); if(l) l.innerHTML = ph.required ? 'Phone <span class="req">*</span>' : 'Phone'; if(!ph.required) cre8Mark(ph); if(em){ var el = em.closest('.field').querySelector('label'); if(el) el.innerHTML = em.required ? 'Email <span class="req">*</span>' : 'Email (optional)'; if(!em.required) cre8Mark(em); } };
+    var rule = function(){ var p = form.querySelector('input[name=contact_preference]:checked'); ph.required = !!(p && p.value !== 'Email'); var l = ph.closest('.field').querySelector('label'); if(l) l.innerHTML = ph.required ? 'Phone <span class="req">*</span>' : 'Phone'; if(!ph.required) cre8Mark(ph); };
     form.querySelectorAll('input[name=contact_preference]').forEach(function(x){ x.addEventListener('change', rule); }); rule();
   })();
   (function restoreDraft(){
@@ -1084,8 +1084,6 @@ function cre8Live(form){
       .then(function(){ status.textContent = 'Finishing up...'; return postJSON(API + '/api/cre8/quote/' + encodeURIComponent(quote.id) + '/done', null, { 'X-Cre8-Token': quote.token }); })
       .then(function(){
         document.getElementById('quoteNum').textContent = '#' + quote.id;
-        var ce = document.getElementById('confirmWhere'), emv = (document.getElementById('email') || {}).value;
-        if(ce) ce.textContent = emv ? 'A confirmation is in your inbox, and your' : 'We will text you to confirm. Your';
         try{ localStorage.removeItem(DKEY); }catch(_){}
         form.classList.add('hidden');
         document.getElementById('success').classList.remove('hidden');

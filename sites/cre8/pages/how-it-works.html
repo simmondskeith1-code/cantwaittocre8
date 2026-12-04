@@ -372,14 +372,14 @@
           <div class="field">
               <label>Best way to send your mockup</label>
               <div class="chips">
-                <label class="chip"><input type="radio" name="contact_preference" value="Text" checked><span>Text</span></label>
+                <label class="chip"><input type="radio" name="contact_preference" value="Text"><span>Text</span></label>
                 <label class="chip"><input type="radio" name="contact_preference" value="Call"><span>Call</span></label>
-                <label class="chip"><input type="radio" name="contact_preference" value="Email"><span>Email</span></label>
+                <label class="chip"><input type="radio" name="contact_preference" value="Email" checked><span>Email</span></label>
               </div>
             </div>
           <div class="row">
+            <div class="field"><label for="email">Email <span class="req">*</span></label><input type="email" id="email" name="email" required autocomplete="email"></div>
             <div class="field"><label for="phone">Phone</label><input type="tel" id="phone" name="phone" autocomplete="tel" inputmode="tel"></div>
-            <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" autocomplete="email"></div>
           </div>
           <div class="field">
             <label class="chip" style="display:flex;gap:10px;align-items:flex-start;font-weight:500">
@@ -401,7 +401,7 @@
       <div class="success hidden" id="success">
         <div class="big">🎉</div>
         <h2>Got it. We can't wait to create this.</h2>
-        <p class="sub" style="margin:10px auto 0">Your request number is <b id="quoteNum"></b>. <span id="confirmWhere">A confirmation is in your inbox, and your</span> mockup and quote are coming, usually within 1 business day.</p>
+        <p class="sub" style="margin:10px auto 0">Your request number is <b id="quoteNum"></b>. A confirmation is in your inbox, and your mockup and quote are coming, usually within 1 business day.</p>
       </div>
     </div>
   </div>

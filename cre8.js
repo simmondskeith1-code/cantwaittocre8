@@ -333,12 +333,10 @@ function routes(app, pool, ADMIN_KEY) {
     const email = cleanEmail(b.email), name = line(b.name, 120);
     const details = parseDetails(b);
     if (!name) return res.status(400).json({ error: 'name', message: 'Add your name.' });
-    const phoneDigits = String(b.phone || '').replace(/\D/g, '');
-    if (b.email && !email) return res.status(400).json({ error: 'email', message: 'Check your email address.' });
-    if (!email && phoneDigits.length < 10) return res.status(400).json({ error: 'email', message: 'Add a phone number or email so we can send your mockup.' });
+    if (!email) return res.status(400).json({ error: 'email', message: 'Add a valid email so we can send your quote.' });
     if (details.idea.length < 5) return res.status(400).json({ error: 'idea', message: 'Tell us what you want to create.' });
     if (b.rights_confirmed !== 'yes' && b.rights_confirmed !== true) return res.status(400).json({ error: 'rights', message: 'Confirm you have permission to use the artwork.' });
-    if (limited('ip:' + String(req.ip || ''), 12) || limited('em:' + (email || phoneDigits), 6)) return res.status(429).json({ error: 'busy', message: 'Too many requests. Try again in an hour or text us.' });
+    if (limited('ip:' + String(req.ip || ''), 12) || limited('em:' + email, 6)) return res.status(429).json({ error: 'busy', message: 'Too many requests. Try again in an hour or text us.' });
     const needBy = /^\d{4}-\d{2}-\d{2}$/.test(String(b.need_by || '')) ? b.need_by : null;
     if (details.delivery === 'Ship it to me') {
       const a = ship.cleanShipTo(b);
@@ -354,7 +352,7 @@ function routes(app, pool, ADMIN_KEY) {
       await ensureTables(pool);
       const r = await pool.query(
         'INSERT INTO cre8_quotes (token, name, email, phone, organization, quantity, need_by, details) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id',
-        [token, name, email || '', line(b.phone, 40), line(b.organization, 140), int(b.quantity, 1000000), needBy, details]
+        [token, name, email, line(b.phone, 40), line(b.organization, 140), int(b.quantity, 1000000), needBy, details]
       );
       res.json({ ok: true, id: r.rows[0].id, token });
     } catch (e) { console.error('cre8: save failed', e.message); res.status(500).json({ error: 'failed', message: 'Could not save right now. Try again in a minute.' }); }
