@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Clients | Cre8 Admin</title>
+<style>
+:root{--ink:#111014;--paper:#f6f3ee;--line:#e3ddd2;--muted:#6b6672;--hot:#ff3d7f;--ok:#18a957;--warn:#c27700}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font:15px/1.5 Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);padding:18px}
+h1{font-size:22px;margin-bottom:4px}h2{font-size:17px;margin:0 0 8px}h3{font-size:14px;margin:14px 0 6px}
+.muted{color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+button,.b{font:600 14px Inter,sans-serif;padding:8px 14px;border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+button.g{background:#fff;color:var(--ink)}button.r{background:#fff;color:#b3123f;border-color:#b3123f}button:disabled{opacity:.45}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+textarea{min-height:70px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{font-weight:600;font-size:13px;display:block;margin-bottom:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.chips label{font-weight:500;display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.chips input{width:auto}
+.list{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.cl{cursor:pointer}.cl:hover{border-color:var(--ink)}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.st{display:flex;gap:4px;margin-top:8px}.st i{height:5px;flex:1;border-radius:3px;background:#e7e2d9}.st i.d{background:var(--ok)}.st i.n{background:var(--hot)}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#eee}.tag.ok{background:#e3f6ea;color:#0f7a3d}.tag.w{background:#fff1d6;color:#8a5a00}
+.kv{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:4px 14px;font-size:14px}.kv b{font-weight:600;color:var(--muted)}
+.kv div{white-space:pre-wrap}
+.msg{padding:8px 12px;border-radius:10px;margin:6px 0;white-space:pre-wrap;font-size:14px}.msg.client{background:#111014;color:#fff}.msg.cre8{background:#f1ece4}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;display:none;font-weight:600}
+@media(max-width:600px){.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login" class="card" hidden><h2>Admin key</h2><div class="row"><input id="key" type="password" placeholder="Admin key" style="max-width:320px"><button id="go">Open</button></div></div>
+<div id="main" hidden>
+  <div class="bar"><div><h1>Website clients</h1><p class="muted" id="sum"></p></div><button id="newBtn">New client</button></div>
+  <div class="card" id="newCard" hidden></div>
+  <div class="list" id="list"></div>
+  <div id="detail"></div>
+</div>
+<div id="toast"></div>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); }, KEY = '', DATA = null, OPEN = null;
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function money(c){ return '$' + (c / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function when(d){ return d ? new Date(d).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : ''; }
+  function toast(t){ var m = $('#toast'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ m.style.display = 'none'; }, 2400); }
+  function api(p, o){ o = o || {}; o.headers = Object.assign({ 'x-admin-key': KEY, 'Content-Type': 'application/json' }, o.headers || {});
+    return fetch(p, o).then(function(r){ if (r.status === 401) throw new Error('Wrong admin key'); return r.json().then(function(j){ if (!r.ok) throw new Error(j.message || 'Request failed'); return j; }); }); }
+  function load(){ return api('/api/admin/cre8/clients').then(function(d){ DATA = d; try { sessionStorage.setItem('la_cre8_admin', KEY); } catch (e) {} $('#login').hidden = true; $('#main').hidden = false; renderList(); if (OPEN) renderDetail(OPEN); })
+    .catch(function(e){ $('#login').hidden = false; $('#main').hidden = true; toast(e.message); }); }
+
+  function status(c){
+    if (!c.signed) return ['To sign', 'w']; if (!c.deposit_paid) return ['Deposit due', 'w']; if (!c.intake_submitted) return ['Waiting on answers', 'w'];
+    if (!c.preview_url) return ['Design: your move', '']; if (!c.design_approved) return ['Client reviewing design', 'w']; if (!c.final_ready) return ['Building: your move', ''];
+    if (!c.final_paid) return ['Final payment due', 'w']; if (!c.live_url) return ['Launch: your move', '']; return ['Live', 'ok'];
+  }
+  function renderList(){
+    var cs = DATA.clients;
+    $('#sum').textContent = cs.length + ' client' + (cs.length === 1 ? '' : 's') + (DATA.payOnline ? ' · Stripe connected' : ' · Stripe not connected: paste payment links per client');
+    $('#list').innerHTML = cs.length ? cs.map(function(c){ var s = status(c);
+      return '<div class="card cl" data-id="' + c.id + '"><div class="top"><div><b>' + esc(c.business || c.client_name) + '</b> <span class="muted">' + esc(c.client_name) + '</span></div><span class="tag ' + s[1] + '">' + esc(s[0]) + '</span></div>' +
+        '<div class="muted" style="font-size:13px">' + esc(c.quote.package) + ' · ' + money(c.quote.upfront) + ' · ' + esc(c.quote.care.name) + ' · updated ' + esc(when(c.updated)) + '</div>' +
+        '<div class="st">' + DATA.stages.map(function(x, i){ return '<i class="' + (i < c.stageNow ? 'd' : i === c.stageNow ? 'n' : '') + '"></i>'; }).join('') + '</div></div>'; }).join('')
+      : '<div class="card muted">No clients yet. Tap New client after you close a sale.</div>';
+    document.querySelectorAll('.cl').forEach(function(el){ el.onclick = function(){ OPEN = +el.getAttribute('data-id'); renderDetail(OPEN); $('#detail').scrollIntoView({ behavior: 'smooth' }); }; });
+  }
+
+  $('#newBtn').onclick = function(){
+    var c = $('#newCard'); c.hidden = !c.hidden; if (c.hidden) return;
+    var P = DATA.packages, C = DATA.care, A = DATA.addons;
+    c.innerHTML = '<h2>New client</h2><div class="grid">' +
+      '<div><label>Client name</label><input id="nName"></div><div><label>Business</label><input id="nBiz"></div><div><label>Email</label><input id="nEmail" type="email"></div><div><label>Phone</label><input id="nPhone"></div>' +
+      '<div><label>Package</label><select id="nPkg">' + Object.keys(P).map(function(k){ return '<option value="' + k + '">' + esc(P[k].name) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label>Care plan</label><select id="nCare">' + Object.keys(C).map(function(k){ return '<option value="' + k + '"' + (k === 'essential' ? ' selected' : '') + '>' + esc(C[k].name) + '</option>'; }).join('') + '</select></div>' +
+      '<div><label>Extra pages</label><input id="nPages" type="number" min="0" max="30" value="0"></div><div><label>Custom website price ($, optional)</label><input id="nPrice" type="number" min="0" placeholder="Signature quotes"></div></div>' +
+      '<h3>Add-ons</h3><div class="chips">' + Object.keys(A).filter(function(k){ return k !== 'page'; }).map(function(k){ return '<label><input type="checkbox" value="' + k + '" class="nAdd"> ' + esc(A[k].name) + '</label>'; }).join('') +
+      '<label><input type="checkbox" id="nFound" checked> Founding client pricing</label></div><p class="muted" id="nTot" style="margin-top:10px"></p>' +
+      '<div class="row"><button id="nSave">Create and get portal link</button></div>';
+    var calc = function(){ var tier = $('#nFound').checked ? 'founding' : 'standard', p = P[$('#nPkg').value], web = $('#nPrice').value !== '' ? Math.round(+$('#nPrice').value * 100) : p[tier];
+      var t = web; document.querySelectorAll('.nAdd:checked').forEach(function(x){ t += A[x.value][tier]; }); t += A.page[tier] * (+$('#nPages').value || 0);
+      $('#nTot').textContent = 'Total ' + money(t) + ' · deposit ' + money(Math.round(t / 2)) + ' · care ' + money(C[$('#nCare').value][tier]) + '/mo'; };
+    c.oninput = calc; c.onchange = calc; calc();
+    $('#nSave').onclick = function(){ var adds = []; document.querySelectorAll('.nAdd:checked').forEach(function(x){ adds.push(x.value); });
+      api('/api/admin/cre8/clients', { method: 'POST', body: JSON.stringify({ client_name: $('#nName').value, business: $('#nBiz').value, email: $('#nEmail').value, phone: $('#nPhone').value,
+        package: $('#nPkg').value, care: $('#nCare').value, addons: adds, extra_pages: $('#nPages').value, founding: $('#nFound').checked,
+        website_cents: $('#nPrice').value !== '' ? Math.round(+$('#nPrice').value * 100) : null }) })
+        .then(function(j){ OPEN = j.id; $('#newCard').hidden = true; toast('Client created'); return load(); }).catch(function(e){ toast(e.message); }); };
+  };
+
+  function patch(id, body, msg){ return api('/api/admin/cre8/clients/' + id, { method: 'PATCH', body: JSON.stringify(body) }).then(function(){ toast(msg || 'Saved'); return load(); }).catch(function(e){ toast(e.message); }); }
+
+  function renderDetail(id){
+    var c = DATA.clients.filter(function(x){ return x.id === id; })[0]; if (!c) { $('#detail').innerHTML = ''; return; }
+    var q = c.quote, h = '<div class="card"><div class="top"><h2>' + esc(c.business || c.client_name) + '</h2><button class="g" id="dClose">Close</button></div>';
+    h += '<div class="row"><input id="dUrl" value="' + esc(c.url) + '" readonly style="max-width:520px"><button class="g" id="dCopy">Copy portal link</button><button id="dWelcome">Email welcome + link</button></div>';
+    h += '<h3>Money</h3><div class="kv"><b>Package</b><div>' + esc(q.package) + ' ' + money(q.website) + (q.founding ? ' (founding)' : '') + '</div>' +
+      q.addons.map(function(a){ return '<b>' + esc(a.name) + '</b><div>' + money(a.cents) + '</div>'; }).join('') +
+      '<b>Total</b><div>' + money(q.upfront) + '</div><b>Deposit</b><div>' + money(q.deposit) + ' ' + (c.deposit_paid ? '<span class="tag ok">Paid ' + esc(when(c.deposit_paid)) + '</span>' : '<button class="g" data-mp="deposit">Mark paid</button>') + '</div>' +
+      '<b>Final</b><div>' + money(q.final) + ' ' + (c.final_paid ? '<span class="tag ok">Paid ' + esc(when(c.final_paid)) + '</span>' : '<button class="g" data-mp="final">Mark paid</button>') + '</div>' +
+      '<b>Care</b><div>' + esc(q.care.name) + (q.care.monthly ? ', ' + money(q.care.monthly) + '/mo' : '') + '</div>' +
+      '<b>Signed</b><div>' + (c.signed ? esc(c.signer_name) + ', ' + esc(when(c.signed)) + ' · hash ' + esc(String(c.text_hash).slice(0, 12)) : '<span class="tag w">Not yet</span>') + '</div></div>';
+    if (!DATA.payOnline) h += '<div class="grid" style="margin-top:10px"><div><label>Deposit payment link (Stripe)</label><input id="dDepL" value="' + esc(c.deposit_link) + '" placeholder="https://buy.stripe.com/..."></div><div><label>Final payment link</label><input id="dFinL" value="' + esc(c.final_link) + '" placeholder="https://buy.stripe.com/..."></div></div><div class="row"><button class="g" id="dLinks">Save payment links</button></div>';
+    h += '<h3>Project steps</h3><div class="grid"><div><label>Account access agreement link</label><input id="dAg" value="' + esc(c.agreement_url) + '" placeholder="From the AGREEMENTS tab"></div>' +
+      '<div><label>Design preview URL</label><input id="dPrev" value="' + esc(c.preview_url) + '" placeholder="https://..."></div><div><label>Live site URL</label><input id="dLive" value="' + esc(c.live_url) + '" placeholder="https://..."></div></div>' +
+      '<div class="row"><button id="dSteps">Save and email the client what changed</button><button class="g" id="dReady"' + (c.final_ready ? ' disabled' : '') + '>' + (c.final_ready ? 'Launch payment open' : 'Site built: open launch payment') + '</button></div>' +
+      '<p class="muted" style="font-size:13px;margin-top:6px">Design rounds used: ' + c.rounds_used + ' of 2' + (c.design_approved ? ' · approved ' + esc(when(c.design_approved)) : '') + '</p>' +
+      (c.feedback.length ? c.feedback.map(function(f){ return '<div class="msg cre8"><b>' + (f.action === 'approve' ? 'Approved' : 'Round ' + f.round) + '</b>, ' + esc(when(f.at)) + (f.notes ? '\n' + esc(f.notes) : '') + '</div>'; }).join('') : '');
+    h += '<h3>Access</h3>' + DATA.access.map(function(a){ var done = (c.checks || {})[a[0]], ok = (c.confirmed || {})[a[0]];
+      return '<div class="row" style="margin-top:4px"><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" data-conf="' + a[0] + '"' + (ok ? ' checked' : '') + ' style="width:auto"> Confirmed</label> ' + esc(a[1]) + ' ' + (done ? '<span class="tag ok">Client says done</span>' : '<span class="tag">Not yet</span>') + '</div>'; }).join('');
+    h += '<h3>Intake answers ' + (c.intake_submitted ? '<span class="tag ok">Sent ' + esc(when(c.intake_submitted)) + '</span>' : '<span class="tag w">Draft</span>') + '</h3><div class="kv">' +
+      DATA.questions.map(function(g){ return g[1].map(function(f){ var v = (c.intake || {})[f[0]]; return v ? '<b>' + esc(f[1]) + '</b><div>' + esc(v) + '</div>' : ''; }).join(''); }).join('') + '</div>';
+    h += '<h3>Files (' + c.files.length + ')</h3>' + (c.files.length ? c.files.map(function(f){ return '<div class="row" style="margin-top:2px"><button class="g" data-file="' + f.id + '" data-name="' + esc(f.name) + '">Download</button> ' + esc(f.name) + ' <span class="muted">' + esc(f.kind) + ', ' + (f.size / 1048576).toFixed(1) + ' MB</span></div>'; }).join('') : '<p class="muted">None yet.</p>');
+    h += '<h3>Messages</h3>' + c.messages.map(function(m){ return '<div class="msg ' + m.who + '">' + esc(m.body) + '\n<span style="opacity:.6;font-size:12px">' + (m.who === 'client' ? 'Client' : 'You') + ', ' + esc(when(m.created)) + '</span></div>'; }).join('') +
+      '<textarea id="dMsg" placeholder="Reply (emails the client)"></textarea><div class="row"><button id="dSend">Send reply</button></div>';
+    h += '<h3>Private notes</h3><textarea id="dNotes">' + esc(c.notes) + '</textarea><div class="row"><button class="g" id="dNoteSave">Save notes</button><select id="dStage" style="max-width:220px">' +
+      DATA.stages.map(function(s, i){ return '<option value="' + i + '"' + (i === c.stage ? ' selected' : '') + '>Stage: ' + esc(s) + '</option>'; }).join('') + '</select><button class="g" id="dStageSave">Set stage</button><button class="r" id="dDel">Delete client</button></div></div>';
+    $('#detail').innerHTML = h;
+    $('#dClose').onclick = function(){ OPEN = null; $('#detail').innerHTML = ''; };
+    $('#dCopy').onclick = function(){ var i = $('#dUrl'); i.select(); (navigator.clipboard ? navigator.clipboard.writeText(i.value) : Promise.reject()).then(function(){ toast('Copied'); }, function(){ document.execCommand('copy'); toast('Copied'); }); };
+    $('#dWelcome').onclick = function(){ api('/api/admin/cre8/clients/' + id + '/welcome', { method: 'POST' }).then(function(){ toast('Welcome email sent'); }).catch(function(e){ toast(e.message); }); };
+    document.querySelectorAll('[data-mp]').forEach(function(b){ b.onclick = function(){ if (window.confirm && !confirm('Mark the ' + b.getAttribute('data-mp') + ' as paid? The client gets a receipt email.')) return; patch(id, { mark_paid: b.getAttribute('data-mp') }, 'Marked paid'); }; });
+    if ($('#dLinks')) $('#dLinks').onclick = function(){ patch(id, { deposit_link: $('#dDepL').value, final_link: $('#dFinL').value }); };
+    $('#dSteps').onclick = function(){ patch(id, { agreement_url: $('#dAg').value, preview_url: $('#dPrev').value, live_url: $('#dLive').value, email_client: true }, 'Saved, client emailed if something new'); };
+    $('#dReady').onclick = function(){ patch(id, { final_ready: true, email_client: true }, 'Launch payment opened, client emailed'); };
+    document.querySelectorAll('[data-conf]').forEach(function(x){ x.onchange = function(){ var o = {}; o[x.getAttribute('data-conf')] = x.checked; patch(id, { confirm: o }); }; });
+    document.querySelectorAll('[data-file]').forEach(function(b){ b.onclick = function(){ fetch('/api/admin/cre8/clients/' + id + '/files/' + b.getAttribute('data-file'), { headers: { 'x-admin-key': KEY } })
+      .then(function(r){ if (!r.ok) throw new Error('Download failed'); return r.blob(); }).then(function(bl){ var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = b.getAttribute('data-name'); document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800); })
+      .catch(function(e){ toast(e.message); }); }; });
+    $('#dSend').onclick = function(){ api('/api/admin/cre8/clients/' + id + '/message', { method: 'POST', body: JSON.stringify({ body: $('#dMsg').value }) }).then(function(){ toast('Sent'); return load(); }).catch(function(e){ toast(e.message); }); };
+    $('#dNoteSave').onclick = function(){ patch(id, { notes: $('#dNotes').value }); };
+    $('#dStageSave').onclick = function(){ patch(id, { stage: +$('#dStage').value }); };
+    $('#dDel').onclick = function(){ if (window.confirm && !confirm('Delete this client, their answers, files and messages? This cannot be undone.')) return;
+      api('/api/admin/cre8/clients/' + id, { method: 'DELETE' }).then(function(){ OPEN = null; $('#detail').innerHTML = ''; toast('Deleted'); return load(); }).catch(function(e){ toast(e.message); }); };
+  }
+
+  $('#go').onclick = function(){ KEY = $('#key').value.trim(); load(); };
+  try { KEY = sessionStorage.getItem('la_cre8_admin') || sessionStorage.getItem('la_admin_key') || ''; } catch (e) {}
+  if (KEY) load(); else $('#login').hidden = false;
+})();
+</script>
+</body>
+</html>

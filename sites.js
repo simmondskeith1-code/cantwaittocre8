@@ -211,6 +211,8 @@ function middleware() {
     if (key === 'cre8' && req.path.startsWith('/concept/')) return next();
     // Client access agreements (secret signing links): cantwaittocre8.com/agreement/<id>/<token>
     if (key === 'cre8' && req.path.startsWith('/agreement/')) return next();
+    // Website client portals (secret links): cantwaittocre8.com/onboard/<id>/<token>
+    if (key === 'cre8' && req.path.startsWith('/onboard/')) return next();
     // Monthly Search Reports for Local Search clients: cantwaittocre8.com/report/<id>/<token>
     if (key === 'cre8' && req.path.startsWith('/report/')) return next();
     const tm = key === 'cre8' && req.path.match(/^\/team(\/(pay|pitch|objections|builder|quiz|log))?\/?$/);

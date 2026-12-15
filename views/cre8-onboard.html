@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Your Website Project | Can't Wait to Cre8</title>
+<link rel="icon" type="image/png" href="/cre8/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111014;--paper:#fbf8f3;--line:#e6e0d6;--muted:#6b6672;--hot:#ff3d7f;--hotd:#d81e63;--sun:#ffb21e;--ok:#18a957;--grad:linear-gradient(90deg,#ff3d7f,#ffb21e)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+header{background:var(--ink);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 18px}
+header .wrap{display:flex;align-items:center;gap:14px}
+header img{height:46px;border-radius:10px;background:#fff}
+header b{font-family:"Archivo Black",sans-serif;font-size:18px;display:block}
+header span{color:#b9b4c0;font-size:13px}
+.hero{background:var(--ink);color:#fff;padding:8px 0 34px}
+h1{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,5vw,42px);line-height:1.1;letter-spacing:-.3px}
+.hero p{color:#d9d4df;margin-top:8px;max-width:60ch}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:24px}
+.steps div{font-size:12.5px;color:#9a95a3}
+.steps i{display:block;height:6px;border-radius:3px;background:#2d2a33;margin-bottom:7px}
+.steps .done i{background:var(--ok)}.steps .now i{background:var(--grad)}.steps .now{color:#fff;font-weight:700}.steps .done{color:#cfe9d9}
+@media(max-width:600px){.steps div span{display:none}.steps .now span{display:inline}}
+.next{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:22px;margin-top:-20px;box-shadow:0 14px 34px rgba(17,16,20,.12);position:relative}
+.next small{color:var(--hotd);font-weight:700;font-size:13px}
+.next h2{font-family:"Archivo Black",sans-serif;font-size:22px;margin:4px 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;margin:18px 0}
+.card h2{font-family:"Archivo Black",sans-serif;font-size:20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card .sub{color:var(--muted);margin:4px 0 14px;font-size:15px}
+.badge{font:700 12px Inter,sans-serif;padding:3px 10px;border-radius:999px;background:#eee;color:#444}
+.badge.ok{background:#e3f6ea;color:#0f7a3d}.badge.wait{background:#fff1d6;color:#8a5a00}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--hot);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--hotd)}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.money{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px 16px;font-size:15px;margin-top:6px}
+.money b{font-weight:700;text-align:right}
+.care{margin-top:12px;font-size:15px;color:#2f2b35}.money .tot{border-top:2px solid var(--ink);padding-top:8px;margin-top:4px;font-weight:700}
+ul.inc{margin:10px 0 0 20px;font-size:15px;color:#2f2b35}ul.inc li{margin:2px 0}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:12px;background:#fffdf9}
+summary{cursor:pointer;font-weight:700}
+.doc .sec{margin-top:14px}.doc h3{font-size:15px}.doc p,.doc li{font-size:14.5px;color:#2f2b35}.doc ul{margin:6px 0 0 20px}
+label.f{display:block;font-weight:700;font-size:14.5px;margin:16px 0 5px}
+.help{color:var(--muted);font-size:13.5px;margin:-2px 0 6px}
+input[type=text],input[type=email],textarea{width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--hot)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}@media(max-width:600px){.grid2{grid-template-columns:1fr}.card{padding:18px}}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px}.consent input{width:22px;height:22px;flex:none;margin-top:1px}
+.qgroup h3{font-family:"Archivo Black",sans-serif;font-size:17px;margin-top:22px}
+.saved{color:var(--muted);font-size:13px}
+.checks{list-style:none;margin-top:6px}
+.checks li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.checks input{width:24px;height:24px;flex:none;margin-top:2px}
+.checks b{display:block}.checks p{color:var(--muted);font-size:14px}
+.drop{border:2px dashed #cfc8bd;border-radius:14px;padding:20px;text-align:center;background:#fffdf9}
+.drop.over{border-color:var(--hot);background:#fff0f5}
+.files{list-style:none;margin-top:10px;font-size:14px}.files li{padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+.files span{color:var(--muted)}
+.thread{display:flex;flex-direction:column;gap:8px;margin:8px 0 12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:15px;white-space:pre-wrap}
+.msg.client{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:4px}
+.msg.cre8{align-self:flex-start;background:#f1ece4;border-bottom-left-radius:4px}
+.msg time{display:block;font-size:11.5px;opacity:.65;margin-top:3px}
+.locked{opacity:.55}
+.err{color:#b3123f;font-weight:600;font-size:14px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;display:none;z-index:9}
+footer{color:var(--muted);font-size:14px;padding:26px 0 calc(40px + env(safe-area-inset-bottom))}
+.center{text-align:center;padding:80px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="/cre8/logo.png" alt=""><div><b>Can't Wait to Cre8</b><span>Your website project</span></div></div></header>
+<div id="app"><div class="wrap center">Loading your portal...</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer><div class="wrap">Questions? Message us below, or call or text <b>732-720-9211</b>. This page is private to you; please don't share the link.</div></footer>
+
+<script>
+(function(){
+  var parts = location.pathname.split('/'), ID = parts[2], TOK = parts[3], API = '/api/cre8/onboard/' + ID + '/' + TOK;
+  var D = null, $ = function(s, r){ return (r || document).querySelector(s); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+  function money(c){ return '$' + (c / 100).toLocaleString('en-US', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function when(d){ return new Date(d).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function toast(t){ var m = $('#toast'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function(){ m.style.display = 'none'; }, 2600); }
+  function post(p, body){ return fetch(API + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.message || 'Something went wrong'); return j; }); }); }
+  function load(){ return fetch(API, { cache: 'no-store' }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.message); return j; }); })
+    .then(function(d){ D = d; render(); }).catch(function(e){ $('#app').innerHTML = '<div class="wrap center"><h1 style="font-size:26px">Link not found</h1><p>' + esc(e.message || 'Ask Cre8 for a new link.') + '</p></div>'; }); }
+
+  function nextStep(){
+    var q = D.quote;
+    if (!D.agreement.signed) return ['Step 1 of 6', 'Read and sign your agreement', 'About 5 minutes. It spells out exactly what you get, the price and the timeline.', '#agree', 'Read the agreement'];
+    if (!D.paid.deposit) return ['Step 1 of 6', 'Pay your 50% deposit', money(q.deposit) + ' starts your project. The other 50% is due at launch.', '#pay', 'Pay the deposit'];
+    if (D.final_ready && !D.paid.final) return ['Step 5 of 6', 'Approve and launch', 'Take a final look, then pay the final ' + money(q.final) + ' and we take your site live.', '#pay', 'Launch my site'];
+    if (D.preview_url && !D.design_approved) return ['Step 3 of 6', 'Review your design', 'Approve it or tell us what to change. ' + Math.max(0, 2 - D.rounds_used) + ' included round' + (2 - D.rounds_used === 1 ? '' : 's') + ' of changes left.', '#preview', 'Review the design'];
+    if (!D.intake_submitted) return ['Step 2 of 6', 'Answer our questions and upload your photos', 'This is what your site is built from. Your answers save as you type.', '#intake', 'Start the questions'];
+    var open = D.access.filter(function(a){ return !a.done; });
+    if (open.length && !D.paid.final) return ['Step 2 of 6', 'Give us account access', open.length + ' item' + (open.length > 1 ? 's' : '') + ' left. Each one takes a couple of minutes.', '#access', 'See the list'];
+    if (!D.preview_url) return ['Step 3 of 6', 'We are designing your home page', 'You will get an email the moment your design preview is ready.', '#msgs', 'Message us'];
+    if (!D.final_ready) return ['Step 4 of 6', 'We are building and testing every page', 'Every page, form and button gets tested on phones and computers before you see it.', '#msgs', 'Message us'];
+    if (!D.live_url) return ['Step 5 of 6', 'Going live', 'We are connecting your domain and telling Google about every page.', '#msgs', 'Message us'];
+    return ['Live', 'Your site is live', 'Your portal stays open for questions and edit requests.', null, null];
+  }
+
+  function render(){
+    var q = D.quote, ns = nextStep(), first = esc((D.client_name || '').split(' ')[0]);
+    var h = '<section class="hero"><div class="wrap"><h1>Hi ' + first + '. Let\'s build ' + esc(D.business || 'your site') + '.</h1>' +
+      '<p>' + esc(q.package) + ', ' + esc(q.timeline) + '. Everything for your project lives on this page.</p>' +
+      '<div class="steps">' + D.stages.map(function(s, i){ var c = i < D.stage ? 'done' : i === D.stage ? 'now' : ''; return '<div class="' + c + '"><i></i><span>' + esc(s) + '</span></div>'; }).join('') + '</div></div></section>';
+    h += '<div class="wrap">';
+    h += '<div class="next"><small>' + esc(ns[0]) + '</small><h2>' + esc(ns[1]) + '</h2><p>' + esc(ns[2]) + '</p>' + (ns[3] ? '<div class="row"><a class="btn" href="' + ns[3] + '">' + esc(ns[4]) + '</a></div>' : (D.live_url ? '<div class="row"><a class="btn" href="' + esc(D.live_url) + '">Visit your site</a></div>' : '')) + '</div>';
+
+    // project + money
+    h += '<div class="card"><h2>Your project</h2><p class="sub">' + esc(q.package) + (q.founding ? ' at founding client pricing' : '') + '</p>' +
+      '<div class="money"><span>' + esc(q.package) + '</span><b>' + money(q.website) + '</b>' + q.addons.map(function(a){ return '<span>' + esc(a.name) + '</span><b>' + money(a.cents) + '</b>'; }).join('') +
+      '<span class="tot">Total</span><b class="tot">' + money(q.upfront) + '</b><span>50% deposit to start</span><b>' + money(q.deposit) + '</b><span>50% at launch</span><b>' + money(q.final) + '</b></div>' +
+      '<p class="care"><b>' + esc(q.care.name) + '</b>' + (q.care.monthly ? ': ' + money(q.care.monthly) + ' a month after launch, first month free.' : '.') + '</p>' +
+      '<details><summary>What is included</summary><ul class="inc">' + q.includes.map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></details></div>';
+
+    // agreement
+    var A = D.agreement;
+    h += '<div class="card" id="agree"><h2>1. Your agreement ' + (A.signed ? '<span class="badge ok">Signed</span>' : '<span class="badge wait">To sign</span>') + '</h2>' +
+      '<p class="sub">' + (A.signed ? 'Signed by ' + esc(A.signer_name) + ' on ' + esc(when(A.signed)) + '.' : 'Read it, then sign at the bottom.') + '</p>' +
+      '<details' + (A.signed ? '' : ' open') + '><summary>Website Service Agreement</summary><div class="doc">' + A.sections.map(function(s){
+        return '<div class="sec"><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p>' + (Array.isArray(s[2]) ? '<ul>' + s[2].map(function(i){ return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' : '') + '</div>'; }).join('') +
+        '<p class="help" style="margin-top:14px">Version ' + esc(A.version) + '</p></div></details>' +
+      (A.signed ? '' : '<form id="signForm"><div class="grid2"><div><label class="f" for="sName">Your full name</label><input type="text" id="sName" autocomplete="name" required></div>' +
+        '<div><label class="f" for="sTitle">Title (optional)</label><input type="text" id="sTitle" placeholder="Owner"></div></div>' +
+        '<label class="f" for="sEmail">Email for your signed copy</label><input type="email" id="sEmail" autocomplete="email" value="' + esc(D.email) + '">' +
+        '<label class="consent"><input type="checkbox" id="sOk"> I have read this agreement and agree to it. Typing my name is my electronic signature.</label>' +
+        '<div class="row"><button class="btn" type="submit">Sign the agreement</button></div><p class="err" id="sErr" hidden></p></form>') + '</div>';
+
+    // payments
+    var depBtn = D.paid.deposit ? '<span class="badge ok">Deposit paid</span>' : '<button class="btn" data-pay="deposit"' + (A.signed ? '' : ' disabled') + '>Pay ' + money(q.deposit) + ' deposit</button>';
+    var finBtn = D.paid.final ? '<span class="badge ok">Final payment made</span>' : D.final_ready ? '<button class="btn" data-pay="final">Pay ' + money(q.final) + ' and launch</button>' : '<span class="badge">Final ' + money(q.final) + ' opens at launch</span>';
+    h += '<div class="card" id="pay"><h2>Payments</h2><p class="sub">Secure card payment through Stripe. You get a receipt by email.</p><div class="row">' + depBtn + '</div><div class="row">' + finBtn + '</div>' +
+      (!A.signed ? '<p class="help" style="margin-top:10px">Sign the agreement first.</p>' : '') + '<p class="err" id="pErr" hidden></p></div>';
+
+    // intake
+    var lock = !D.paid.deposit;
+    h += '<div class="card' + (lock ? ' locked' : '') + '" id="intake"><h2>2. About your business ' + (D.intake_submitted ? '<span class="badge ok">Sent</span>' : '') + '</h2>' +
+      '<p class="sub">' + (lock ? 'Opens after your deposit.' : 'Answer what you can. It saves as you type, so you can come back any time.') + '</p>';
+    if (!lock) {
+      h += '<form id="qForm">' + D.questions.map(function(g){ return '<div class="qgroup"><h3>' + esc(g[0]) + '</h3>' + g[1].map(function(f){
+          var v = esc(D.intake[f[0]] || ''), id = 'q_' + f[0];
+          return '<label class="f" for="' + id + '">' + esc(f[1]) + '</label>' + (f[2] ? '<p class="help">' + esc(f[2]) + '</p>' : '') +
+            (f[3] === 'text' ? '<textarea id="' + id + '" data-q="' + f[0] + '">' + v + '</textarea>' : '<input type="text" id="' + id + '" data-q="' + f[0] + '" value="' + v + '">'); }).join('') + '</div>'; }).join('') +
+        '<div class="row"><button class="btn" type="submit">' + (D.intake_submitted ? 'Send updates' : 'Send my answers') + '</button><span class="saved" id="qSaved"></span></div></form>';
+      // uploads
+      h += '<h3 style="font-family:Archivo Black,sans-serif;font-size:17px;margin-top:26px">Logo and photos</h3><p class="help">Your logo, photos of your work, your space and your team. Up to ' + D.maxFiles + ' files, ' + D.maxMB + ' MB each.</p>' +
+        '<div class="drop" id="drop"><p><b>Drop files here</b> or</p><div class="row" style="justify-content:center"><label class="btn ghost" for="fLogo">Upload logo</label><label class="btn ghost" for="fPhotos">Upload photos</label></div>' +
+        '<input type="file" id="fLogo" accept="image/*,application/pdf" hidden><input type="file" id="fPhotos" accept="image/*,application/pdf" multiple hidden></div>' +
+        '<ul class="files">' + D.files.map(function(f){ return '<li><b>' + esc(f.name) + '</b><span>' + esc(f.kind) + ', ' + (f.size / 1048576).toFixed(1) + ' MB</span></li>'; }).join('') + '</ul>';
+    }
+    h += '</div>';
+
+    // access
+    h += '<div class="card' + (lock ? ' locked' : '') + '" id="access"><h2>Account access</h2><p class="sub">We work inside accounts in your name, so the site stays yours. Never send us a password.</p>' +
+      (D.agreement_url ? '<div class="row"><a class="btn ghost" href="' + esc(D.agreement_url) + '">Sign the account access agreement</a></div>' : '') +
+      '<ul class="checks">' + D.access.map(function(a){ return '<li><input type="checkbox" data-check="' + a.key + '" id="c_' + a.key + '"' + (a.done ? ' checked' : '') + (lock ? ' disabled' : '') + '>' +
+        '<label for="c_' + a.key + '"><b>' + esc(a.title) + (a.confirmed ? ' <span class="badge ok">Confirmed</span>' : '') + '</b><p>' + esc(a.help) + '</p></label></li>'; }).join('') + '</ul></div>';
+
+    // preview
+    h += '<div class="card' + (D.preview_url ? '' : ' locked') + '" id="preview"><h2>3. Design preview ' + (D.design_approved ? '<span class="badge ok">Approved</span>' : '') + '</h2>';
+    if (!D.preview_url) h += '<p class="sub">Your home page design shows up here. We email you when it is ready.</p>';
+    else {
+      h += '<p class="sub">Look at it on your phone and your computer. ' + (D.design_approved ? 'Approved ' + esc(when(D.design_approved)) + '.' : 'Rounds of changes used: ' + D.rounds_used + ' of 2 included.') + '</p><div class="row"><a class="btn ghost" href="' + esc(D.preview_url) + '">Open the design preview</a></div>';
+      if (!D.design_approved) h += '<form id="fbForm"><label class="f" for="fbNotes">Your notes</label><p class="help">Be specific: which section, what to change, and why.' + (D.rounds_used >= 2 ? ' Further rounds are $85/hour; we confirm before starting.' : '') + '</p>' +
+        '<textarea id="fbNotes"></textarea><div class="row"><button class="btn" type="button" data-fb="approve">Approve the design</button><button class="btn ghost" type="button" data-fb="changes">Request changes</button></div><p class="err" id="fbErr" hidden></p></form>';
+      if (D.feedback.length) h += '<details><summary>Your feedback history</summary>' + D.feedback.map(function(f){ return '<p style="margin-top:8px"><b>' + (f.action === 'approve' ? 'Approved' : 'Round ' + f.round) + '</b>, ' + esc(when(f.at)) + (f.notes ? '<br>' + esc(f.notes) : '') + '</p>'; }).join('') + '</details>';
+    }
+    h += '</div>';
+
+    // messages
+    h += '<div class="card" id="msgs"><h2>Messages</h2><p class="sub">Ask anything. We reply by email and here.</p><div class="thread">' +
+      (D.messages.length ? D.messages.map(function(m){ return '<div class="msg ' + (m.who === 'client' ? 'client' : 'cre8') + '">' + esc(m.body) + '<time>' + (m.who === 'client' ? 'You' : 'Cre8') + ', ' + esc(when(m.created)) + '</time></div>'; }).join('') : '<p class="help">No messages yet.</p>') +
+      '</div><form id="mForm"><label class="f" for="mBody">New message</label><textarea id="mBody"></textarea><div class="row"><button class="btn" type="submit">Send</button></div></form></div>';
+    h += '</div>';
+    $('#app').innerHTML = h;
+    wire();
+  }
+
+  function wire(){
+    var sf = $('#signForm');
+    if (sf) sf.onsubmit = function(e){ e.preventDefault(); var err = $('#sErr'); err.hidden = true;
+      post('/sign', { name: $('#sName').value, title: $('#sTitle').value, email: $('#sEmail').value, consent: $('#sOk').checked })
+        .then(function(){ toast('Signed. Thank you.'); return load(); }).then(function(){ location.hash = '#pay'; })
+        .catch(function(x){ err.textContent = x.message; err.hidden = false; }); };
+    document.querySelectorAll('[data-pay]').forEach(function(b){ b.onclick = function(){ var err = $('#pErr'); err.hidden = true; b.disabled = true;
+      post('/pay', { which: b.getAttribute('data-pay') }).then(function(j){ location.href = j.url; })
+        .catch(function(x){ err.textContent = x.message; err.hidden = false; b.disabled = false; }); }; });
+    var qf = $('#qForm');
+    if (qf) {
+      var timer = null, dirty = {};
+      var save = function(submit){ var ans = {}; document.querySelectorAll('[data-q]').forEach(function(el){ ans[el.getAttribute('data-q')] = el.value; });
+        return post('/intake', { answers: ans, submit: !!submit }).then(function(){ $('#qSaved').textContent = 'Saved ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }); };
+      qf.addEventListener('input', function(){ $('#qSaved').textContent = 'Saving...'; clearTimeout(timer); timer = setTimeout(function(){ save(false).catch(function(x){ $('#qSaved').textContent = x.message; }); }, 1200); });
+      qf.onsubmit = function(e){ e.preventDefault(); clearTimeout(timer); save(true).then(function(){ toast('Sent. Thank you.'); return load(); }).catch(function(x){ toast(x.message); }); };
+    }
+    var up = function(files, kind){ var list = Array.prototype.slice.call(files || []); if (!list.length) return;
+      var i = 0; var next = function(){ if (i >= list.length) { toast('Uploaded'); return load(); } var f = list[i++]; toast('Uploading ' + i + ' of ' + list.length + '...');
+        return fetch(API + '/file?kind=' + kind + '&name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f })
+          .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error(j.message || 'Upload failed'); }); }).then(next).catch(function(x){ toast(f.name + ': ' + x.message); }); };
+      next(); };
+    var fl = $('#fLogo'), fp = $('#fPhotos'), dz = $('#drop');
+    if (fl) fl.onchange = function(){ up(fl.files, 'logo'); };
+    if (fp) fp.onchange = function(){ up(fp.files, 'photo'); };
+    if (dz) { dz.ondragover = function(e){ e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave = function(){ dz.classList.remove('over'); };
+      dz.ondrop = function(e){ e.preventDefault(); dz.classList.remove('over'); up(e.dataTransfer.files, 'photo'); }; }
+    document.querySelectorAll('[data-check]').forEach(function(c){ c.onchange = function(){ post('/check', { key: c.getAttribute('data-check'), done: c.checked }).then(function(){ toast(c.checked ? 'Marked done' : 'Unmarked'); return load(); }).catch(function(x){ toast(x.message); c.checked = !c.checked; }); }; });
+    document.querySelectorAll('[data-fb]').forEach(function(b){ b.onclick = function(){ var a = b.getAttribute('data-fb'), err = $('#fbErr'); err.hidden = true;
+      post('/feedback', { action: a, notes: $('#fbNotes').value }).then(function(){ toast(a === 'approve' ? 'Approved. We start building.' : 'Sent. We are on it.'); return load(); })
+        .catch(function(x){ err.textContent = x.message; err.hidden = false; }); }; });
+    var mf = $('#mForm');
+    if (mf) mf.onsubmit = function(e){ e.preventDefault(); post('/message', { body: $('#mBody').value }).then(function(){ toast('Sent'); return load(); }).then(function(){ location.hash = '#msgs'; }).catch(function(x){ toast(x.message); }); };
+  }
+
+  if (/[?&]paid=/.test(location.search)) { history.replaceState(null, '', location.pathname); setTimeout(function(){ toast('Payment received. Thank you.'); }, 600); }
+  load();
+})();
+</script>
+</body>
+</html>

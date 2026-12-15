@@ -14,8 +14,8 @@ const fs = require('fs');
 
 const HOSTS = () => String(process.env.CRE8_HQ_HOSTS || 'hq.cantwaittocre8.com').toLowerCase().split(',').map((h) => h.trim()).filter(Boolean);
 const DEMOS = { bbblends: path.join(__dirname, 'sites', 'bbblends', 'index.html') };
-const STATIC_OK = /^\/(cre8|bbblends|concept|agreement|report)\//;
-const FILES_OK = ['/cre8-admin.html', '/cre8-sales-admin.html'];
+const STATIC_OK = /^\/(cre8|bbblends|concept|agreement|report|onboard)\//;
+const FILES_OK = ['/cre8-admin.html', '/cre8-sales-admin.html', '/cre8-clients-admin'];
 
 function send(res, file) {
   res.set('Cache-Control', 'no-store');

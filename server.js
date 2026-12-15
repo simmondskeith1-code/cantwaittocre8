@@ -26,7 +26,7 @@ function corsOk(origin) {
   } catch (e) { return false; }
 }
 app.use(cors({ origin: function (origin, cb) { cb(null, corsOk(origin)); } }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '1mb', verify: (req, res, buf) => { if (req.originalUrl.startsWith('/api/cre8/onboard/stripe-webhook')) req.rawBody = buf; } }));
 app.use(require('./cre8hq').middleware()); // hq domain first, so it only ever shows Cre8 tools
 app.use(sites.middleware()); // must run before static files so the site's domain never shows admin pages
 
@@ -50,6 +50,7 @@ cre8.routes(app, pool, ADMIN_KEY);
 cre8sales.routes(app, pool, ADMIN_KEY);
 require('./cre8search').routes(app, pool, ADMIN_KEY); // Local Search plans: monthly client Search Reports
 require('./cre8agree').routes(app, pool, ADMIN_KEY); // client access agreements with e-signature
+require('./cre8onboard').routes(app, pool, ADMIN_KEY); // website client portal: agreement, deposit, intake, preview, launch
 require('./cre8sitegen').routes(app, pool, ADMIN_KEY); // Site Builder: reps generate concept websites with Claude
 
 const PORT = process.env.PORT || 3000;
