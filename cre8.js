@@ -110,6 +110,7 @@ function parseDetails(b) {
     same_day: b.same_day === 'yes' ? 'Requested (+$35 rush fee, confirm by phone)' : '',
     drink_sizes: list(b.drink_size, 4).filter((x) => ['11 oz mug', '20 oz tumbler', '30 oz tumbler', '40 oz tumbler'].includes(x)), // drinkware orders
     phone_model: line(b.phone_model, 80), // phone case orders: which phone
+    sticker_type: ['Cut to shape', 'Sticker sheet', 'UV permasticker', 'Not sure, recommend one'].includes(b.sticker_type) ? b.sticker_type : '', // sticker orders
     phone_case_style: b.phone_case_style === '3D raised texture' ? '3D raised texture' : (b.phone_case_style ? '2D flat print' : ''),
     finish: b.finish === 'Raised texture' ? 'Raised texture' : (b.finish ? 'Flat' : ''), // print finish
     // From the mockup tool on the site: garment, color and the design's size and position per side (in inches)
@@ -132,7 +133,7 @@ function summaryRows(q) {
   return [
     ['Name', q.name], ['Business or group', q.organization], ['Email', q.email], ['Phone', q.phone],
     ['Best way to reach', d.contact_preference], ['For', d.occasion], ['Products', (d.products || []).join(', ')],
-    ['Method', d.method], ['Print finish', d.finish], ['Their own item', d.own_item], ['Drinkware sizes', (d.drink_sizes || []).join(', ')], ['Phone model', d.phone_model], ['Case style', d.phone_case_style], ['Garment', garment], ['Garment color', d.garment_color],
+    ['Method', d.method], ['Print finish', d.finish], ['Their own item', d.own_item], ['Drinkware sizes', (d.drink_sizes || []).join(', ')], ['Phone model', d.phone_model], ['Case style', d.phone_case_style], ['Sticker type', d.sticker_type], ['Garment', garment], ['Garment color', d.garment_color],
     ['Print locations', (d.locations || []).join(', ')], ['Sizes', sizes], ['Quantity', q.quantity],
     ['Need by', q.need_by ? new Date(q.need_by).toISOString().slice(0, 10) : ''], ['Same-day rush', d.same_day], ['Budget', d.budget],
     ['Pickup or ship', d.delivery],

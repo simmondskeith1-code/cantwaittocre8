@@ -261,6 +261,8 @@ function cre8Live(form){
     var own = document.querySelector('input[name="product[]"][value="Your Own Item"]');
     var pc = document.querySelector('input[name="product[]"][value="Phone Cases"]'), pmw = document.getElementById('phoneModelWrap');
     if(pmw){ pmw.classList.toggle('hidden', !(pc && pc.checked)); if(!(pc && pc.checked)) document.getElementById('phoneModel').value = ''; document.querySelectorAll('input[name=phone_case_style]').forEach(function(x){ x.disabled = !(pc && pc.checked); }); }
+    var sk = document.querySelector('input[name="product[]"][value="Stickers / Decals"]'), stw = document.getElementById('stickerTypeWrap');
+    if(stw){ var sOn = !!(sk && sk.checked); stw.classList.toggle('hidden', !sOn); document.querySelectorAll('input[name=sticker_type]').forEach(function(x){ x.disabled = !sOn; if(!sOn) x.checked = false; }); }
     var dk = document.querySelector('input[name="product[]"][value="Tumblers / Drinkware"]'), dsw = document.getElementById('drinkSizeWrap');
     if(dsw){ var dOn = !!(dk && dk.checked); dsw.classList.toggle('hidden', !dOn); document.querySelectorAll('input[name="drink_size[]"]').forEach(function(x){ x.disabled = !dOn; if(!dOn) x.checked = false; }); }
     var ow = document.getElementById('ownItemWrap'); if(ow){ ow.classList.toggle('hidden', !(own && own.checked)); if(!(own && own.checked)) document.getElementById('ownItem').value = ''; }
