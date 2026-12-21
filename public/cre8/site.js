@@ -1045,8 +1045,11 @@ function cre8Live(form){
     btn.disabled = true; btn.textContent = 'Sending...';
     note(document.getElementById('sendError'), '');
     var body = {};
-    new FormData(form).forEach(function(v, k){
-      if(v instanceof File) return;
+    // Send only what the customer can see: answers left in hidden sections (garment, mockup, engraving) stay out of the quote
+    Array.prototype.forEach.call(form.elements, function(el){
+      var k = el.name, v = el.value;
+      if(!k || el.disabled || el.type === 'file' || el.closest('.hidden')) return;
+      if((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
       if(k.slice(-2) === '[]'){ k = k.slice(0,-2); (body[k] = body[k] || []).push(v); } else body[k] = v;
     });
     var quote;

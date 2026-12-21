@@ -88,10 +88,25 @@ function limited(key, max) {
 const SIZE_KEYS = ['youth_s', 'youth_m', 'youth_l', 's', 'm', 'l', 'xl', '2xl', '3xl', '4xl_plus'];
 const SIZE_LABEL = { youth_s: 'YS', youth_m: 'YM', youth_l: 'YL', s: 'S', m: 'M', l: 'L', xl: 'XL', '2xl': '2XL', '3xl': '3XL', '4xl_plus': '4XL+' };
 
+const APPAREL = ['Apparel', 'Hats', 'Beanies'];
+const ENGRAVABLE = ['Tumblers / Drinkware', 'Wood (signs, puzzles, plaques)', 'Metal / Glass / Acrylic', 'Leather', 'Journals / Notebooks'];
+// Drop answers that belong to products the customer did not pick (old browser tabs or drafts can still send them)
+function scopeDetails(d) {
+  const has = (p) => d.products.includes(p);
+  const wipe = (keys) => keys.forEach((k) => { d[k] = Array.isArray(d[k]) ? [] : ''; });
+  if (!APPAREL.some(has)) { wipe(['garment', 'garment_other', 'garment_color', 'mockup_garment', 'mockup_color', 'mockup_front', 'mockup_back']); d.sizes = {}; }
+  if (!(d.method === 'Laser Engraving' || ENGRAVABLE.some(has))) wipe(['engrave_item', 'engrave_text', 'engrave_font', 'engrave_design']);
+  if (!has('Phone Cases')) wipe(['phone_model', 'phone_case_style']);
+  if (!has('Stickers / Decals')) wipe(['sticker_type']);
+  if (!has('Tumblers / Drinkware')) wipe(['drink_sizes']);
+  if (!has('Your Own Item')) wipe(['own_item']);
+  return d;
+}
+
 function parseDetails(b) {
   const sizes = {};
   SIZE_KEYS.forEach((k) => { const n = int(b['size_' + k], 100000); if (n) sizes[k] = n; });
-  return {
+  return scopeDetails({
     idea: text(b.idea, 4000),
     occasion: line(b.occasion, 60),
     products: list(b.product, 16),
@@ -123,7 +138,7 @@ function parseDetails(b) {
     engrave_text: line(b.engrave_text, 160),
     engrave_font: line(b.engrave_font, 40),
     engrave_design: line(b.engrave_design, 300)
-  };
+  });
 }
 
 function summaryRows(q) {
