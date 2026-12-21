@@ -31,7 +31,7 @@ const NOTIFY = () => String(process.env.CRE8_NOTIFY || 'ksimmonds@cantwaittocre8
 const FROM = () => process.env.CRE8_FROM || "Can't Wait to Cre8 <ksimmonds@cantwaittocre8.com>";
 const FALLBACK_FROM = () => process.env.BOOKING_FROM || process.env.AUTH_FROM || '';
 const REPLY_TO = () => process.env.CRE8_REPLY_TO || NOTIFY();
-const ADMIN_URL = () => process.env.CRE8_ADMIN_URL || 'https://live-above-scorecard.onrender.com/admin.html#cre8';
+const ADMIN_URL = () => process.env.CRE8_ADMIN_URL || 'https://hq.cantwaittocre8.com/#quotes';
 
 let ready = null;
 function ensureTables(pool) {
