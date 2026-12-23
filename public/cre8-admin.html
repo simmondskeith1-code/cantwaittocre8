@@ -46,6 +46,13 @@
   @media (max-width: 560px) { .edit { grid-template-columns: 1fr; } }
   .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .actions button { padding: 8px 12px; font-size: 13.5px; }
+  .notify { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); }
+  .notify .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .notify label { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; min-height: 44px; width: auto; margin: 0; white-space: nowrap; text-transform: none; letter-spacing: 0; color: var(--fg); }
+  .notify input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--hot); }
+  .notify input[type=text] { flex: 1 1 200px; min-width: 0; font-size: 16px; }
+  .notify button { padding: 10px 14px; font-size: 14px; min-height: 44px; }
+  .notify .sent { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
   .clear { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 14px; }
   .clear button { background: var(--hot); }
   .empty { color: var(--dim); text-align: center; padding: 30px 0; }
@@ -98,6 +105,19 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
     return n;
   }
   function field(k, v) { return v ? '<div><span>' + esc(k) + '</span>' + esc(v) + '</div>' : ''; }
+  function notifyBox(q) {
+    var d = q.details || {}, n = d.notified || {};
+    var byMail = n.ready_by ? n.ready_by === 'mail' : /ship/i.test(d.delivery || '');
+    var when = function (t) { return t ? new Date(t).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : ''; };
+    var sent = [n.started ? 'Started email sent ' + when(n.started) : '', n.ready ? 'Ready email sent ' + when(n.ready) + ' (' + (n.ready_by === 'mail' ? 'mail' : 'pickup') + ')' : ''].filter(Boolean).join(' &bull; ');
+    if (!q.email) return '<div class="notify dim">No email on this quote. Text or call ' + esc(q.phone) + ' with updates.</div>';
+    return '<div class="notify"><div class="row">' +
+      '<button class="ghost" data-notify="started">Email: Project Started</button>' +
+      '<button data-notify="ready">Email: Ready</button>' +
+      '<label><input type="checkbox" data-mail' + (byMail ? ' checked' : '') + '> Mailing it (not pickup)</label></div>' +
+      '<div class="row" data-trackrow' + (byMail ? '' : ' hidden') + ' style="margin-top:8px"><input type="text" data-tracking placeholder="Tracking number (optional)" aria-label="Tracking number"></div>' +
+      (sent ? '<div class="sent">' + sent + '</div>' : '') + '</div>';
+  }
   function card(q) {
     var d = q.details || {}, need = q.need_by ? String(q.need_by).slice(0, 10) : '';
     var rush = need && q.status !== 'done' && q.status !== 'lost' && bizDaysUntil(need) < 4;
@@ -119,6 +139,7 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
       field('Mockup', [d.mockup_color, d.mockup_garment].filter(Boolean).join(' ')) + field('Mockup front', d.mockup_front) + field('Mockup back', d.mockup_back) + field('Print finish', d.finish) + field('Their own item', d.own_item) + field('Sticker type', d.sticker_type) + field('Phone model', d.phone_model) + field('Case style', d.phone_case_style) + field('Engraving item', d.engrave_item) + field('Engraving text', d.engrave_text) + field('Engraving font', d.engrave_font) + field('Engraving placement', d.engrave_design) + '</div>' +
       (files ? '<div class="files">' + files + '</div>' : '<div class="dim" style="margin-top:10px">No files uploaded.</div>') +
       '<div class="edit"><select data-status>' + opts + '</select><textarea data-notes placeholder="Private notes: price quoted, proof sent, payment...">' + esc(q.notes) + '</textarea></div>' +
+      notifyBox(q) +
       '<div class="actions"><button data-save>Save</button>' + (d.ship_to ? '<button class="ghost" data-ship="' + esc(d.ship_to.zip) + '" data-lb="' + esc(d.ship_lb || '') + '">Price Shipping</button>' : '') + '<button class="ghost" data-del>Delete</button></div></div>';
   }
   function draw() {
@@ -178,7 +199,7 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
       .catch(function (err) { out.textContent = err.message === 'Request failed' ? 'Add a ZIP and a weight in pounds.' : err.message; });
   });
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-f],[data-save],[data-del],[data-file]'); if (!t) return;
+    var t = e.target.closest('[data-f],[data-save],[data-del],[data-file],[data-notify]'); if (!t) return;
     if (t.dataset.f) { FILTER = t.dataset.f; draw(); return; }
     var c = t.closest('.card'), id = c && c.dataset.id;
     if (t.hasAttribute('data-file')) {
@@ -192,10 +213,24 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
       api('/api/admin/cre8/quotes/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: c.querySelector('[data-status]').value, notes: c.querySelector('[data-notes]').value }) })
         .then(function () { flash('Saved'); load(); }).catch(function (er) { flash(er.message); });
     }
+    if (t.hasAttribute('data-notify')) {
+      var kind = t.dataset.notify, mail = c.querySelector('[data-mail]').checked, tr = (c.querySelector('[data-tracking]') || {}).value || '';
+      var q = DATA.quotes.filter(function (x) { return String(x.id) === String(id); })[0] || {};
+      var what = kind === 'started' ? 'that their project has started' : mail ? 'that their project is done and on its way' + (tr ? ' (tracking ' + tr + ')' : '') : 'that their project is ready for pickup';
+      if (!confirm('Email ' + (q.name || 'the customer') + ' at ' + q.email + ' ' + what + '?')) return;
+      t.disabled = true;
+      api('/api/admin/cre8/quotes/' + id + '/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: kind, mail: mail, tracking: tr }) })
+        .then(function () { flash('Email sent'); load(); }).catch(function (er) { t.disabled = false; flash(er.message === 'Request failed' ? 'Email did not send. Try again.' : er.message); });
+      return;
+    }
     if (t.hasAttribute('data-del')) {
       if (!confirm('Delete quote #' + id + ' and all its files? This cannot be undone.')) return;
       api('/api/admin/cre8/quotes/' + id, { method: 'DELETE' }).then(function () { flash('Deleted'); load(); }).catch(function (er) { flash(er.message); });
     }
+  });
+  document.addEventListener('change', function (e) {
+    if (!e.target.matches('[data-mail]')) return;
+    var row = e.target.closest('.notify').querySelector('[data-trackrow]'); if (row) row.hidden = !e.target.checked;
   });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('#clearFinished')) return;

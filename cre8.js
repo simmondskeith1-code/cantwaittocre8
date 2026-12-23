@@ -225,6 +225,38 @@ async function sendCustomerConfirm(q) {
   return resend({ to: [q.email], reply_to: REPLY_TO(), subject: 'We Got Your Idea: Cre8 Request #' + q.id, html, text: txt });
 }
 
+// Status emails sent from the HQ quote card: "started" and "ready" (pickup or mailed)
+async function sendStatusEmail(q, kind, mail, tracking) {
+  if (!q.email) return false;
+  const first = String(q.name || '').trim().split(/\s+/)[0] || 'there';
+  const ref = '#' + q.id;
+  let subject, head, body, txt;
+  if (kind === 'started') {
+    subject = 'Your Cre8 Project ' + ref + ' Is Underway';
+    head = 'We started your project, ' + esc(first) + '.';
+    body = '<p style="margin:0 0 14px">Your order <b>' + ref + '</b> is in production now. We will email you as soon as it is ' + (mail ? 'shipped' : 'ready for pickup') + '.</p>';
+    txt = 'Hi ' + first + ',\n\nWe started your project. Your order ' + ref + ' is in production now. We will email you as soon as it is ' + (mail ? 'shipped' : 'ready for pickup') + '.';
+  } else if (mail) {
+    subject = 'Your Cre8 Project ' + ref + ' Is Done And On The Way';
+    head = 'Your project is done, ' + esc(first) + '.';
+    body = '<p style="margin:0 0 14px">Your order <b>' + ref + '</b> is finished and packed for the mail.' + (tracking ? '' : ' We will send tracking once it ships.') + '</p>' +
+      (tracking ? '<p style="margin:0 0 14px">Tracking number: <b>' + esc(tracking) + '</b><br><a href="https://tools.usps.com/go/TrackConfirmAction?tLabels=' + encodeURIComponent(tracking) + '" style="color:#111">Track it with USPS</a></p>' : '');
+    txt = 'Hi ' + first + ',\n\nYour project is done. Your order ' + ref + ' is finished and packed for the mail.' + (tracking ? '\n\nTracking number: ' + tracking + '\nhttps://tools.usps.com/go/TrackConfirmAction?tLabels=' + encodeURIComponent(tracking) : ' We will send tracking once it ships.');
+  } else {
+    subject = 'Your Cre8 Project ' + ref + ' Is Ready For Pickup';
+    head = 'Your project is ready, ' + esc(first) + '.';
+    body = '<p style="margin:0 0 14px">Your order <b>' + ref + '</b> is done and ready for pickup.</p>' +
+      '<p style="margin:0 0 14px"><b>37 Center Ave, Leonardo, NJ 07737</b><br>Monday to Friday 9 AM to 5 PM<br>Saturday 10 AM to 2 PM<br>Street parking out front.</p>';
+    txt = 'Hi ' + first + ',\n\nYour project is ready. Your order ' + ref + ' is done and ready for pickup.\n\n37 Center Ave, Leonardo, NJ 07737\nMonday to Friday 9 AM to 5 PM\nSaturday 10 AM to 2 PM\nStreet parking out front.';
+  }
+  const html = '<div style="background:#fbf8f3;padding:24px 12px"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e6e0d6;border-radius:14px;padding:26px 22px;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#111">' +
+    '<div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ff3d7f;font-weight:700">Can\'t Wait to Cre8</div>' +
+    '<h1 style="margin:6px 0 14px;font-size:26px">' + head + '</h1>' + body +
+    '<p style="margin:0;color:#666;font-size:14px">Questions? Reply to this email, or call or text 732-720-9211.</p></div></div>';
+  txt += '\n\nQuestions? Reply to this email, or call or text 732-720-9211.\n\nCan\'t Wait to Cre8\n37 Center Ave, Leonardo, NJ 07737';
+  return resend({ to: [q.email], reply_to: REPLY_TO(), subject, html, text: txt });
+}
+
 async function loadQuote(pool, id, token) {
   const r = await pool.query('SELECT * FROM cre8_quotes WHERE id = $1', [id]);
   const q = r.rows[0];
@@ -443,6 +475,26 @@ function routes(app, pool, ADMIN_KEY) {
     vals.push(parseInt(req.params.id, 10));
     try { await ensureTables(pool); await pool.query('UPDATE cre8_quotes SET ' + sets.join(', ') + ' WHERE id = $' + vals.length, vals); res.json({ ok: true }); }
     catch (e) { res.status(500).json({ error: 'failed' }); }
+  });
+
+  // Send the customer a "started" or "ready" email and move the quote's status to match
+  app.post('/api/admin/cre8/quotes/:id/notify', async (req, res) => {
+    if (!isAdmin(req, ADMIN_KEY)) return res.status(401).json({ error: 'unauthorized' });
+    const b = req.body || {}, kind = b.kind === 'started' ? 'started' : b.kind === 'ready' ? 'ready' : null;
+    if (!kind) return res.status(400).json({ error: 'bad_kind' });
+    try {
+      await ensureTables(pool);
+      const q = (await pool.query('SELECT * FROM cre8_quotes WHERE id = $1', [parseInt(req.params.id, 10)])).rows[0];
+      if (!q) return res.status(404).json({ error: 'not_found' });
+      if (!q.email) return res.status(400).json({ error: 'no_email' });
+      const mail = !!b.mail, tracking = line(b.tracking, 60);
+      if (!(await sendStatusEmail(q, kind, mail, tracking))) return res.status(502).json({ error: 'email_failed' });
+      const sent = Object.assign({}, (q.details || {}).notified, { [kind]: new Date().toISOString() });
+      if (kind === 'ready') sent.ready_by = mail ? 'mail' : 'pickup';
+      await pool.query("UPDATE cre8_quotes SET status = $1, details = jsonb_set(details, '{notified}', $2::jsonb) WHERE id = $3",
+        [kind === 'started' ? 'in production' : 'ready', JSON.stringify(sent), q.id]);
+      res.json({ ok: true, notified: sent });
+    } catch (e) { console.error('cre8: notify failed', e.message); res.status(500).json({ error: 'failed' }); }
   });
 
   app.delete('/api/admin/cre8/finished', async (req, res) => {
