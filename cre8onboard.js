@@ -361,6 +361,8 @@ function routes(app, pool, ADMIN_KEY) {
       if (ev.type === 'checkout.session.completed') {
         const s = ev.data && ev.data.object, m = (s && s.metadata) || {};
         if (m.cre8_client && s.payment_status === 'paid') await markPaid(pool, parseInt(m.cre8_client, 10), m.which === 'final' ? 'final' : 'deposit', 'Stripe');
+        // print-shop quote deposits and final payments (cre8pay.js) share this webhook
+        if (m.cre8_quote && s.payment_status === 'paid') await require('./cre8pay').markQuotePaid(pool, parseInt(m.cre8_quote, 10), m.which === 'final' ? 'final' : 'deposit', s.id);
       }
       res.json({ received: true });
     } catch (e) { console.error('cre8onboard: webhook', e.message); res.status(500).send('retry'); }

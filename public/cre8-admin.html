@@ -53,6 +53,7 @@
   .notify input[type=text] { flex: 1 1 200px; min-width: 0; font-size: 16px; }
   .notify button { padding: 10px 14px; font-size: 14px; min-height: 44px; }
   .notify .sent { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+  .notify [data-total] { flex: 1 1 140px; min-width: 0; font-size: 16px; }
   .clear { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 14px; }
   .clear button { background: var(--hot); }
   .empty { color: var(--dim); text-align: center; padding: 30px 0; }
@@ -116,7 +117,25 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
       '<button data-notify="ready">Email: Ready</button>' +
       '<label><input type="checkbox" data-mail' + (byMail ? ' checked' : '') + '> Mailing it (not pickup)</label></div>' +
       '<div class="row" data-trackrow' + (byMail ? '' : ' hidden') + ' style="margin-top:8px"><input type="text" data-tracking placeholder="Tracking number (optional)" aria-label="Tracking number"></div>' +
-      (sent ? '<div class="sent">' + sent + '</div>' : '') + '</div>';
+      (sent ? '<div class="sent">' + sent + '</div>' : '') + payBox(q) + '</div>';
+  }
+  function payBox(q) {
+    var p = (q.details || {}).payment || {}, $m = function (c) { return '$' + (c / 100).toFixed(2).replace(/\.00$/, ''); };
+    var tot = p.total_cents || 0, dep = Math.round(tot / 2), fin = tot - dep;
+    var when = function (t) { return new Date(t).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }); };
+    var h = '<div class="pay"><div class="dim" style="font-size:12.5px;margin:12px 0 6px">PAYMENT (STRIPE)</div>';
+    if (!p.deposit_paid) {
+      h += '<div class="row"><input type="text" inputmode="decimal" data-total placeholder="Order total, e.g. 175" aria-label="Order total in dollars" value="' + (tot ? (tot / 100).toFixed(2) : '') + '">' +
+        '<button data-pay="deposit">' + (p.deposit_sent ? 'Resend' : 'Email') + ' 50% Deposit Link</button></div>' +
+        (p.deposit_sent ? '<div class="sent">Deposit link for ' + $m(dep) + ' sent ' + when(p.deposit_sent) + '. Not paid yet.</div>' : '<div class="sent">They get a card payment link for half. The other half is due when they approve the finished job.</div>');
+    } else if (!p.final_paid) {
+      h += '<div class="sent" style="color:var(--ok)">Deposit ' + $m(dep) + ' paid ' + when(p.deposit_paid) + '. Balance ' + $m(fin) + ' of ' + $m(tot) + '.</div>' +
+        '<div class="row" style="margin-top:8px"><button data-pay="final">' + (p.final_sent ? 'Resend' : 'Email') + ' Final 50% Link (' + $m(fin) + ')</button></div>' +
+        (p.final_sent ? '<div class="sent">Final link sent ' + when(p.final_sent) + '. Not paid yet.</div>' : '');
+    } else {
+      h += '<div class="sent" style="color:var(--ok)">Paid in full: ' + $m(tot) + ' (deposit ' + when(p.deposit_paid) + ', final ' + when(p.final_paid) + ').</div>';
+    }
+    return h + '</div>';
   }
   function card(q) {
     var d = q.details || {}, need = q.need_by ? String(q.need_by).slice(0, 10) : '';
@@ -199,7 +218,7 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
       .catch(function (err) { out.textContent = err.message === 'Request failed' ? 'Add a ZIP and a weight in pounds.' : err.message; });
   });
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-f],[data-save],[data-del],[data-file],[data-notify]'); if (!t) return;
+    var t = e.target.closest('[data-f],[data-save],[data-del],[data-file],[data-notify],[data-pay]'); if (!t) return;
     if (t.dataset.f) { FILTER = t.dataset.f; draw(); return; }
     var c = t.closest('.card'), id = c && c.dataset.id;
     if (t.hasAttribute('data-file')) {
@@ -212,6 +231,18 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
     if (t.hasAttribute('data-save')) {
       api('/api/admin/cre8/quotes/' + id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: c.querySelector('[data-status]').value, notes: c.querySelector('[data-notes]').value }) })
         .then(function () { flash('Saved'); load(); }).catch(function (er) { flash(er.message); });
+    }
+    if (t.hasAttribute('data-pay')) {
+      var which = t.dataset.pay, qq = DATA.quotes.filter(function (x) { return String(x.id) === String(id); })[0] || {};
+      var totIn = c.querySelector('[data-total]'), total = totIn ? totIn.value.replace(/[^0-9.]/g, '') : '';
+      if (which === 'deposit' && !(parseFloat(total) >= 1)) { flash('Enter the order total first'); if (totIn) totIn.focus(); return; }
+      var pp = (qq.details || {}).payment || {}, tc = which === 'deposit' ? Math.round(parseFloat(total) * 100) : pp.total_cents, half = which === 'deposit' ? Math.round(tc / 2) : tc - Math.round(tc / 2);
+      if (!confirm('Email ' + (qq.name || 'the customer') + ' at ' + qq.email + ' a ' + (which === 'deposit' ? '50% deposit' : 'final 50%') + ' payment link for $' + (half / 100).toFixed(2) + ' (total $' + (tc / 100).toFixed(2) + ')?')) return;
+      t.disabled = true;
+      fetch('/api/admin/cre8/quotes/' + id + '/payment', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify({ which: which, total: total }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'Could not send'); return j; }); })
+        .then(function () { flash('Payment link sent'); load(); }).catch(function (er) { t.disabled = false; flash(er.message); });
+      return;
     }
     if (t.hasAttribute('data-notify')) {
       var kind = t.dataset.notify, mail = c.querySelector('[data-mail]').checked, tr = (c.querySelector('[data-tracking]') || {}).value || '';

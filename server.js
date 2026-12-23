@@ -51,6 +51,7 @@ cre8sales.routes(app, pool, ADMIN_KEY);
 require('./cre8search').routes(app, pool, ADMIN_KEY); // Local Search plans: monthly client Search Reports
 require('./cre8agree').routes(app, pool, ADMIN_KEY); // client access agreements with e-signature
 require('./cre8onboard').routes(app, pool, ADMIN_KEY); // website client portal: agreement, deposit, intake, preview, launch
+require('./cre8pay').routes(app, pool, ADMIN_KEY); // print-shop quotes: 50% deposit and final payment links (Stripe)
 require('./cre8sitegen').routes(app, pool, ADMIN_KEY); // Site Builder: reps generate concept websites with Claude
 
 const PORT = process.env.PORT || 3000;
