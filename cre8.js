@@ -249,6 +249,15 @@ async function sendStatusEmail(q, kind, mail, tracking) {
       '<p style="margin:0 0 14px"><b>37 Center Ave, Leonardo, NJ 07737</b><br>Monday to Friday 9 AM to 5 PM<br>Saturday 10 AM to 2 PM<br>Street parking out front.</p>';
     txt = 'Hi ' + first + ',\n\nYour project is ready. Your order ' + ref + ' is done and ready for pickup.\n\n37 Center Ave, Leonardo, NJ 07737\nMonday to Friday 9 AM to 5 PM\nSaturday 10 AM to 2 PM\nStreet parking out front.';
   }
+  // Second half: when the deposit is recorded and a balance is open, the Ready email carries the final 50% link
+  const pay = (q.details || {}).payment || {};
+  if (kind === 'ready' && pay.deposit_paid && !pay.final_paid && pay.total_cents) {
+    const dep = Math.round(pay.total_cents / 2), fin = pay.total_cents - dep, m = (c) => '$' + (c / 100).toFixed(2).replace(/\.00$/, '');
+    const link = 'https://cantwaittocre8.com/api/cre8/pay/' + q.id + '/' + q.token + '/final';
+    body += '<p style="margin:0 0 14px;padding:12px 14px;background:#fbf8f3;border-radius:10px">This is the <b>second and final 50%</b> of your ' + m(pay.total_cents) + ' order. We already received your first 50% (' + m(dep) + '). Balance due: <b>' + m(fin) + '</b>' + (mail ? ', before we ship.' : ', before or at pickup.') + '</p>' +
+      '<p style="margin:6px 0 18px"><a href="' + link + '" style="display:inline-block;background:#111;color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700">Pay final 50% (' + m(fin) + ')</a></p>';
+    txt += '\n\nThis is the second and final 50% of your ' + m(pay.total_cents) + ' order. We already received your first 50% (' + m(dep) + '). Balance due: ' + m(fin) + (mail ? ', before we ship.' : ', before or at pickup.') + '\nPay securely by card: ' + link;
+  }
   const html = '<div style="background:#fbf8f3;padding:24px 12px"><div style="max-width:520px;margin:0 auto;background:#fff;border:1px solid #e6e0d6;border-radius:14px;padding:26px 22px;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;color:#111">' +
     '<div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ff3d7f;font-weight:700">Can\'t Wait to Cre8</div>' +
     '<h1 style="margin:6px 0 14px;font-size:26px">' + head + '</h1>' + body +
@@ -491,6 +500,10 @@ function routes(app, pool, ADMIN_KEY) {
       if (!(await sendStatusEmail(q, kind, mail, tracking))) return res.status(502).json({ error: 'email_failed' });
       const sent = Object.assign({}, (q.details || {}).notified, { [kind]: new Date().toISOString() });
       if (kind === 'ready') sent.ready_by = mail ? 'mail' : 'pickup';
+      const pay = (q.details || {}).payment || {};
+      if (kind === 'ready' && pay.deposit_paid && !pay.final_paid && pay.total_cents) {
+        await pool.query("UPDATE cre8_quotes SET details = jsonb_set(details, '{payment}', $1::jsonb) WHERE id = $2", [JSON.stringify(Object.assign({}, pay, { final_sent: new Date().toISOString() })), q.id]);
+      }
       await pool.query("UPDATE cre8_quotes SET status = $1, details = jsonb_set(details, '{notified}', $2::jsonb) WHERE id = $3",
         [kind === 'started' ? 'in production' : 'ready', JSON.stringify(sent), q.id]);
       res.json({ ok: true, notified: sent });

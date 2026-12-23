@@ -76,6 +76,21 @@ function routes(app, pool, ADMIN_KEY) {
   app.post('/api/admin/cre8/quotes/:id/payment', async (req, res) => {
     if (!ADMIN_KEY || req.get('x-admin-key') !== ADMIN_KEY) return res.status(401).json({ error: 'unauthorized' });
     const b = req.body || {}, which = b.which === 'final' ? 'final' : 'deposit';
+    if (b.which === 'manual_deposit') {
+      // First 50% already paid outside Stripe (Zelle, Venmo, cash): record it so the final link and Ready email work
+      try {
+        await ensureTables(pool);
+        const q = (await pool.query('SELECT * FROM cre8_quotes WHERE id = $1', [parseInt(req.params.id, 10)])).rows[0];
+        if (!q) return res.status(404).json({ error: 'not_found' });
+        const pay = Object.assign({}, (q.details || {}).payment);
+        if (pay.deposit_paid) return res.status(400).json({ error: 'paid', message: 'The deposit is already recorded.' });
+        const total = Math.round(parseFloat(String(b.total).replace(/[^0-9.]/g, '')) * 100);
+        if (!Number.isFinite(total) || total < 100 || total > 5000000) return res.status(400).json({ error: 'bad_total', message: 'Enter the order total in dollars.' });
+        pay.total_cents = total; pay.deposit_paid = new Date().toISOString(); pay.deposit_via = String(b.via || 'outside Stripe').slice(0, 40);
+        await savePay(pool, q.id, pay, ['new', 'quoted'].includes(q.status) ? 'approved' : null);
+        return res.json({ ok: true, payment: pay });
+      } catch (e) { console.error('cre8pay: manual', e.message); return res.status(500).json({ error: 'failed', message: 'Could not record the deposit.' }); }
+    }
     try {
       await ensureTables(pool);
       const q = (await pool.query('SELECT * FROM cre8_quotes WHERE id = $1', [parseInt(req.params.id, 10)])).rows[0];
