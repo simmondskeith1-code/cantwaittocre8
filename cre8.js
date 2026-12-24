@@ -97,7 +97,9 @@ function scopeDetails(d) {
   if (!APPAREL.some(has)) { wipe(['garment', 'garment_other', 'garment_color', 'mockup_garment', 'mockup_color', 'mockup_front', 'mockup_back']); d.sizes = {}; }
   if (!(d.method === 'Laser Engraving' || ENGRAVABLE.some(has))) wipe(['engrave_item', 'engrave_text', 'engrave_font', 'engrave_design']);
   if (!has('Phone Cases')) wipe(['phone_model', 'phone_case_style']);
-  if (!has('Stickers / Decals')) wipe(['sticker_type']);
+  if (!has('Stickers / Decals')) wipe(['sticker_type', 'sticker_size', 'sticker_finish']);
+  if (d.sticker_type !== 'Cut to shape') d.sticker_size = '';
+  if (d.sticker_type === 'UV permasticker') d.sticker_finish = '';
   if (!has('Tumblers / Drinkware')) wipe(['drink_sizes']);
   if (!has('Your Own Item')) wipe(['own_item']);
   return d;
@@ -126,6 +128,8 @@ function parseDetails(b) {
     drink_sizes: list(b.drink_size, 4).filter((x) => ['11 oz mug', '20 oz tumbler', '30 oz tumbler', '40 oz tumbler'].includes(x)), // drinkware orders
     phone_model: line(b.phone_model, 80), // phone case orders: which phone
     sticker_type: ['Cut to shape', 'Sticker sheet', 'UV permasticker', 'Not sure, recommend one'].includes(b.sticker_type) ? b.sticker_type : '', // sticker orders
+    sticker_size: ['2 in', '3 in', '4 in'].includes(b.sticker_size) ? b.sticker_size : '',
+    sticker_finish: ['Laminated', 'Unlaminated'].includes(b.sticker_finish) ? b.sticker_finish : '',
     phone_case_style: b.phone_case_style === '3D raised texture' ? '3D raised texture' : (b.phone_case_style ? '2D flat print' : ''),
     finish: b.finish === 'Raised texture' ? 'Raised texture' : (b.finish ? 'Flat' : ''), // print finish
     // From the mockup tool on the site: garment, color and the design's size and position per side (in inches)
@@ -148,7 +152,7 @@ function summaryRows(q) {
   return [
     ['Name', q.name], ['Business or group', q.organization], ['Email', q.email], ['Phone', q.phone],
     ['Best way to reach', d.contact_preference], ['For', d.occasion], ['Products', (d.products || []).join(', ')],
-    ['Method', d.method], ['Print finish', d.finish], ['Their own item', d.own_item], ['Drinkware sizes', (d.drink_sizes || []).join(', ')], ['Phone model', d.phone_model], ['Case style', d.phone_case_style], ['Sticker type', d.sticker_type], ['Garment', garment], ['Garment color', d.garment_color],
+    ['Method', d.method], ['Print finish', d.finish], ['Their own item', d.own_item], ['Drinkware sizes', (d.drink_sizes || []).join(', ')], ['Phone model', d.phone_model], ['Case style', d.phone_case_style], ['Sticker type', d.sticker_type], ['Sticker size', d.sticker_size], ['Sticker finish', d.sticker_finish], ['Garment', garment], ['Garment color', d.garment_color],
     ['Print locations', (d.locations || []).join(', ')], ['Sizes', sizes], ['Quantity', q.quantity],
     ['Need by', q.need_by ? new Date(q.need_by).toISOString().slice(0, 10) : ''], ['Same-day rush', d.same_day], ['Budget', d.budget],
     ['Pickup or ship', d.delivery],

@@ -262,7 +262,7 @@ function cre8Live(form){
     var pc = document.querySelector('input[name="product[]"][value="Phone Cases"]'), pmw = document.getElementById('phoneModelWrap');
     if(pmw){ pmw.classList.toggle('hidden', !(pc && pc.checked)); if(!(pc && pc.checked)) document.getElementById('phoneModel').value = ''; document.querySelectorAll('input[name=phone_case_style]').forEach(function(x){ x.disabled = !(pc && pc.checked); }); }
     var sk = document.querySelector('input[name="product[]"][value="Stickers / Decals"]'), stw = document.getElementById('stickerTypeWrap');
-    if(stw){ var sOn = !!(sk && sk.checked); stw.classList.toggle('hidden', !sOn); document.querySelectorAll('input[name=sticker_type]').forEach(function(x){ x.disabled = !sOn; if(!sOn) x.checked = false; }); }
+    if(stw){ var sOn = !!(sk && sk.checked); stw.classList.toggle('hidden', !sOn); stw.querySelectorAll('input').forEach(function(x){ x.disabled = !sOn; }); if(!sOn){ document.querySelectorAll('input[name=sticker_type]').forEach(function(x){ x.checked = false; }); if(window.cre8Stk) window.cre8Stk(); } }
     var dk = document.querySelector('input[name="product[]"][value="Tumblers / Drinkware"]'), dsw = document.getElementById('drinkSizeWrap');
     if(dsw){ var dOn = !!(dk && dk.checked); dsw.classList.toggle('hidden', !dOn); document.querySelectorAll('input[name="drink_size[]"]').forEach(function(x){ x.disabled = !dOn; if(!dOn) x.checked = false; }); }
     var ow = document.getElementById('ownItemWrap'); if(ow){ ow.classList.toggle('hidden', !(own && own.checked)); if(!(own && own.checked)) document.getElementById('ownItem').value = ''; }
@@ -274,6 +274,62 @@ function cre8Live(form){
   document.querySelectorAll('input[name="product[]"], input[name=method]').forEach(function(b){ b.addEventListener('change', toggleExtras); });
   toggleExtras();
   document.querySelectorAll('input[name="product[]"], input[name=method]').forEach(function(b){ b.addEventListener('change', toggleEngrave); });
+
+  /* One product per request. Picking one folds step 1 down to a single line and moves on. */
+  var pBoxes = document.querySelectorAll('input[name="product[]"]'), chipsEl = document.getElementById('productChips');
+  var pickedRow = document.getElementById('pickedRow'), pickHint = document.getElementById('pickHint');
+  var HAS_MORE = { 'Stickers / Decals': 'stickerTypeWrap', 'Phone Cases': 'phoneModelWrap', 'Tumblers / Drinkware': 'drinkSizeWrap' };
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fold(on){
+    var cur = document.querySelector('input[name="product[]"]:checked');
+    on = on && !!cur;
+    chipsEl.toggleAttribute('data-folded', on); if(pickHint) pickHint.toggleAttribute('data-folded', on);
+    if(pickedRow){ pickedRow.classList.toggle('hidden', !on); if(cur) document.getElementById('pickedName').textContent = cur.closest('label').textContent.trim(); }
+  }
+  function nextStep(v){
+    var more = HAS_MORE[v] && document.getElementById(HAS_MORE[v]);
+    var target = more || Array.prototype.filter.call(document.querySelectorAll('#orderForm fieldset'), function(f){ return !f.classList.contains('hidden'); })[1];
+    if(target) setTimeout(function(){ target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); }, 60);
+  }
+  pBoxes.forEach(function(b){ b.addEventListener('change', function(e){
+    if(!b.checked){ fold(false); return; }
+    pBoxes.forEach(function(o){ if(o !== b && o.checked){ o.checked = false; o.dispatchEvent(new Event('change', { bubbles: true })); } });
+    fold(true); if(e.isTrusted) nextStep(b.value);
+  }); });
+  if(pickedRow) document.getElementById('pickedChange').addEventListener('click', function(){ fold(false); var c = document.querySelector('input[name="product[]"]:checked') || pBoxes[0]; c.focus(); });
+  window.cre8Fold = fold;
+
+  /* Sticker picker: one sliding bar, then the prices for that kind */
+  (function(){
+    var seg = document.getElementById('stkSeg'); if(!seg) return;
+    var QTY = { 'Cut to shape': [25, 50, 100, 250], 'Sticker sheet': [10, 25, 50, 100], 'UV permasticker': [25, 50] };
+    var PRICE = { 'Cut to shape': { '2 in': [18, 35, 55, 95], '3 in': [22, 45, 75, 135], '4 in': [30, 65, 100, 185] }, 'Sticker sheet': [35, 75, 150, 300], 'UV permasticker': [30, 50] };
+    var UNLAM_OFF = 0.10; // unlaminated: 10% off, rounded to the dollar
+    var WHAT = { 'Cut to shape': 'Each sticker cut around your design, peel and stick.', 'Sticker sheet': '8.5x11 page with several stickers on it. Great for sets and labels.', 'UV permasticker': '3" rub-on transfer for tumblers, glass and other hard surfaces.' };
+    var UNIT = { 'Cut to shape': 'stickers', 'Sticker sheet': 'sheets', 'UV permasticker': 'stickers' };
+    var panel = document.getElementById('stkPanel'), tiers = document.getElementById('stkTiers'), qty = document.getElementById('qty');
+    function val(n){ var r = document.querySelector('input[name=' + n + ']:checked'); return r ? r.value : ''; }
+    function render(){
+      var t = val('sticker_type'), labs = seg.querySelectorAll('label'), i = -1;
+      labs.forEach(function(l, k){ var on = l.querySelector('input').checked; l.classList.toggle('on', on); if(on) i = k; });
+      seg.style.setProperty('--i', Math.max(i, 0)); seg.classList.toggle('has', i > -1);
+      panel.hidden = i < 0; if(i < 0) return;
+      document.getElementById('stkWhat').textContent = WHAT[t];
+      document.getElementById('stkSizes').hidden = t !== 'Cut to shape';
+      document.getElementById('stkFinish').hidden = t === 'UV permasticker';
+      document.getElementById('stkUv').hidden = t !== 'UV permasticker';
+      var list = t === 'Cut to shape' ? PRICE[t][val('sticker_size') || '3 in'] : PRICE[t];
+      var unlam = t !== 'UV permasticker' && val('sticker_finish') === 'Unlaminated', q = +qty.value;
+      tiers.innerHTML = QTY[t].map(function(n, k){
+        var p = unlam ? Math.round(list[k] * (1 - UNLAM_OFF)) : list[k];
+        return '<button type="button" class="stk-tier' + (q === n ? ' on' : '') + '" data-q="' + n + '" aria-pressed="' + (q === n) + '"><b>' + n + '</b><span>' + UNIT[t] + '</span><strong>$' + p + '</strong><small>$' + (p / n).toFixed(2) + ' each</small></button>';
+      }).join('');
+    }
+    tiers.addEventListener('click', function(e){ var btn = e.target.closest('.stk-tier'); if(!btn) return; qty.value = btn.dataset.q; qty.dispatchEvent(new Event('input', { bubbles: true })); qty.dispatchEvent(new Event('change', { bubbles: true })); render(); });
+    document.querySelectorAll('input[name=sticker_type], input[name=sticker_size], input[name=sticker_finish]').forEach(function(r){ r.addEventListener('change', render); });
+    qty.addEventListener('input', render);
+    window.cre8Stk = render; render();
+  })();
   renumber();
 
   /* Other garment field */
