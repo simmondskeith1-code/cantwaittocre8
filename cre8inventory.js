@@ -20,6 +20,11 @@ const SEEDS = {
     ['Shirts', 'Gildan Light Cotton Tee', '', 'S', 2, null], ['Shirts', 'Gildan Light Cotton Tee', '', 'M', 1, null], ['Shirts', 'Gildan Light Cotton Tee', '', 'L', 2, null], ['Shirts', 'Gildan Light Cotton Tee', '', 'XL', 2, null],
     ['Magnets', 'Magnets', '', '', 200, null],
   ],
+  'laminate-2026-12-24': [['Stickers and paper', 'Laminating sheets', '', '', 80, null]],
+};
+// One-time fixes to rows already in the table, each run once by name.
+const FIXES = {
+  'white-gildan-2026-12-24': ["UPDATE cre8_inventory SET color='White', updated=now() WHERE item IN ('Gildan Softstyle Tee','Gildan Light Cotton Tee') AND color=''"],
 };
 
 const SIZE_ORDER = ['YS', 'YM', 'YL', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'OS'];
@@ -34,6 +39,10 @@ async function ensure(pool) {
   await pool.query(`CREATE TABLE IF NOT EXISTS cre8_inventory_log (
     id SERIAL PRIMARY KEY, item_id INTEGER, label TEXT NOT NULL, change INTEGER NOT NULL, qty_after INTEGER NOT NULL, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   await pool.query(`CREATE TABLE IF NOT EXISTS cre8_inventory_seeds (name TEXT PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
+  for (const [name, sqls] of Object.entries(FIXES)) {
+    const claim = await pool.query('INSERT INTO cre8_inventory_seeds (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name', [name]);
+    if (claim.rowCount) for (const q of sqls) await pool.query(q);
+  }
   for (const [name, rows] of Object.entries(SEEDS)) {
     const claim = await pool.query('INSERT INTO cre8_inventory_seeds (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name', [name]);
     if (!claim.rowCount) continue;

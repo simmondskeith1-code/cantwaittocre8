@@ -250,7 +250,7 @@
     <div class="tab-panel" id="tab-inventory">
       <div class="kpis" id="invKpis"></div>
       <div class="inv-bar">
-        <input type="search" id="invQ" placeholder="Search: black L, G500, magnets" aria-label="Search inventory">
+        <input type="search" id="invQ" placeholder="Search: Gildan, Bella Canvas, black L, magnets" aria-label="Search inventory">
         <div class="inv-cats" id="invCats"></div>
       </div>
       <div id="invList"><p class="empty">Loading inventory...</p></div>
@@ -536,7 +536,8 @@
     }).catch(function(e){ $('#invList').innerHTML = '<p class="empty">' + esc(e.message) + '</p>'; });
   }
   function renderInv(){
-    var I = INV.items, q = ($('#invQ').value || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    var norm = function(v){ return String(v || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); };
+    var I = INV.items, raw = norm($('#invQ').value), q = raw ? raw.split(' ') : [], qc = raw.replace(/ /g, '');
     var units = I.reduce(function(a, i){ return a + i.qty; }, 0), value = I.reduce(function(a, i){ return a + i.qty * (Number(i.unit_cost) || 0); }, 0), low = I.filter(isLow);
     var shirts = I.filter(function(i){ return i.category === 'Shirts'; }).reduce(function(a, i){ return a + i.qty; }, 0);
     $('#invKpis').innerHTML = '<div class="kpi"><b>' + shirts + '</b><span>Shirts on hand</span></div><div class="kpi"><b>' + units + '</b><span>Total units</span></div>' +
@@ -547,8 +548,9 @@
     $('#invCats').innerHTML = cats.map(function(c){ return '<button type="button" data-icat="' + esc(c) + '" class="' + (c === INV.cat ? 'on' : '') + '">' + esc(c) + '</button>'; }).join('');
     var list = I.filter(function(i){
       if(INV.cat === 'Low stock' ? !isLow(i) : INV.cat !== 'All' && i.category !== INV.cat) return false;
-      var hay = [i.category, i.item, i.color, i.size, i.notes].join(' ').toLowerCase();
-      return q.every(function(w){ return hay.indexOf(w) > -1; });
+      // "bella canvas", "Bella+Canvas", "bellacanvas" and "next level" / "NextLevel" all match
+      var hay = norm([i.category, i.item, i.color, i.size, i.notes].join(' ')), flat = hay.replace(/ /g, '');
+      return !q.length || flat.indexOf(qc) > -1 || q.every(function(w){ return /^(xs|s|m|l|xl|[2-5]xl|os|y[sml])$/.test(w) ? norm(i.size) === w : hay.indexOf(w) > -1 || flat.indexOf(w) > -1; });
     });
     var groups = {}; list.forEach(function(i){ var k = i.category + '|' + i.item; (groups[k] = groups[k] || []).push(i); });
     $('#invList').innerHTML = Object.keys(groups).length ? Object.keys(groups).map(function(k){
