@@ -104,6 +104,20 @@ function routes(app, pool, ADMIN_KEY) {
   app.post('/api/admin/cre8/quotes/:id/payment', async (req, res) => {
     if (!ADMIN_KEY || req.get('x-admin-key') !== ADMIN_KEY) return res.status(401).json({ error: 'unauthorized' });
     const b = req.body || {}, which = b.which === 'final' ? 'final' : 'deposit';
+    if (b.which === 'manual_final') {
+      // Balance paid at pickup by cash, Zelle or Venmo: mark paid in full (this also schedules the Google review request)
+      try {
+        await ensureTables(pool);
+        const q = (await pool.query('SELECT * FROM cre8_quotes WHERE id = $1', [parseInt(req.params.id, 10)])).rows[0];
+        if (!q) return res.status(404).json({ error: 'not_found' });
+        const pay = Object.assign({}, (q.details || {}).payment);
+        if (!pay.deposit_paid) return res.status(400).json({ error: 'no_deposit', message: 'Record the deposit first.' });
+        if (pay.final_paid) return res.status(400).json({ error: 'paid', message: 'The final payment is already recorded.' });
+        pay.final_paid = new Date().toISOString(); pay.final_via = String(b.via || 'outside Stripe').slice(0, 40);
+        await savePay(pool, q.id, pay, null);
+        return res.json({ ok: true, payment: pay });
+      } catch (e) { console.error('cre8pay: manual final', e.message); return res.status(500).json({ error: 'failed', message: 'Could not record the payment.' }); }
+    }
     if (b.which === 'manual_deposit') {
       // First 50% already paid outside Stripe (Zelle, Venmo, cash): record it so the final link and Ready email work
       try {

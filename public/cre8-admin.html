@@ -131,10 +131,11 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
         (p.deposit_sent ? '<div class="sent">Deposit link for ' + $m(dep) + ' sent ' + when(p.deposit_sent) + '. Not paid yet.</div>' : '<div class="sent">They get a card payment link for half. The other half is due when they approve the finished job.</div>');
     } else if (!p.final_paid) {
       h += '<div class="sent" style="color:var(--ok)">Deposit ' + $m(dep) + ' paid ' + when(p.deposit_paid) + (p.deposit_via ? ' (' + esc(p.deposit_via) + ')' : '') + '. Balance ' + $m(fin) + ' of ' + $m(tot) + '. The Ready email includes the final 50% link.</div>' +
-        '<div class="row" style="margin-top:8px"><button data-pay="final">' + (p.final_sent ? 'Resend' : 'Email') + ' Final 50% Link (' + $m(fin) + ')</button></div>' +
+        '<div class="row" style="margin-top:8px"><button data-pay="final">' + (p.final_sent ? 'Resend' : 'Email') + ' Final 50% Link (' + $m(fin) + ')</button>' +
+        '<button class="ghost" data-pay="manual_final">Final Paid (Cash/Zelle)</button></div>' +
         (p.final_sent ? '<div class="sent">Final link sent ' + when(p.final_sent) + '. Not paid yet.</div>' : '');
     } else {
-      h += '<div class="sent" style="color:var(--ok)">Paid in full: ' + $m(tot) + ' (deposit ' + when(p.deposit_paid) + ', final ' + when(p.final_paid) + ').</div>' +
+      h += '<div class="sent" style="color:var(--ok)">Paid in full: ' + $m(tot) + ' (deposit ' + when(p.deposit_paid) + ', final ' + when(p.final_paid) + (p.final_via ? ', ' + esc(p.final_via) : '') + ').</div>' +
         '<div class="sent">' + ((q.details || {}).review_asked ? 'Google review request sent ' + when(q.details.review_asked) + '.' : 'Google review request goes out automatically 1 day after the final payment.') + '</div>';
     }
     return h + '</div>';
@@ -237,7 +238,17 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
     if (t.hasAttribute('data-pay')) {
       var which = t.dataset.pay, qq = DATA.quotes.filter(function (x) { return String(x.id) === String(id); })[0] || {};
       var totIn = c.querySelector('[data-total]'), total = totIn ? totIn.value.replace(/[^0-9.]/g, '') : '';
-      if (which !== 'final' && !(parseFloat(total) >= 1)) { flash('Enter the order total first'); if (totIn) totIn.focus(); return; }
+      if ((which === 'deposit' || which === 'manual_deposit') && !(parseFloat(total) >= 1)) { flash('Enter the order total first'); if (totIn) totIn.focus(); return; }
+      if (which === 'manual_final') {
+        var pf = (((DATA.quotes.filter(function (x) { return String(x.id) === String(id); })[0] || {}).details || {}).payment || {}), bal = pf.total_cents - Math.round(pf.total_cents / 2);
+        var via2 = prompt('Final 50% of $' + (bal / 100).toFixed(2) + ' paid in person. How did they pay? (cash, Zelle, Venmo, card)', 'Cash');
+        if (via2 === null) return;
+        t.disabled = true;
+        fetch('/api/admin/cre8/quotes/' + id + '/payment', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify({ which: 'manual_final', via: via2 }) })
+          .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'Could not save'); return j; }); })
+          .then(function () { flash('Marked paid in full'); load(); }).catch(function (er) { t.disabled = false; flash(er.message); });
+        return;
+      }
       if (which === 'manual_deposit') {
         var via = prompt('First 50% of $' + (parseFloat(total) / 2).toFixed(2) + ' (total $' + parseFloat(total).toFixed(2) + ') already paid. How did they pay? (Zelle, Venmo, cash, card)', 'Zelle');
         if (via === null) return;
