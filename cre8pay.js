@@ -72,7 +72,35 @@ async function markQuotePaid(pool, id, which, sessionId) {
     text: who + ' paid the ' + (which === 'final' ? 'final 50%' : '50% deposit') + ' of ' + money(amt) + ' on quote #' + q.id + ' through Stripe.' }).catch(() => {});
 }
 
+// One day after the final 50% is paid, ask for a Google review (once per order)
+const REVIEW_URL = 'https://g.page/r/CeCLkLzJXNIJEAE/review';
+async function reviewSweep(pool) {
+  try {
+    await ensureTables(pool);
+    const due = (await pool.query(
+      "SELECT * FROM cre8_quotes WHERE email IS NOT NULL AND email <> '' " +
+      "AND details->'payment'->>'final_paid' IS NOT NULL AND details->>'review_asked' IS NULL " +
+      "AND (details->'payment'->>'final_paid')::timestamptz < now() - interval '24 hours' " +
+      "AND (details->'payment'->>'final_paid')::timestamptz > now() - interval '14 days' LIMIT 20")).rows;
+    for (const q of due) {
+      // claim it first so a restart never sends twice
+      const claimed = await pool.query("UPDATE cre8_quotes SET details = jsonb_set(details, '{review_asked}', to_jsonb(now()::text)) WHERE id = $1 AND details->>'review_asked' IS NULL", [q.id]);
+      if (!claimed.rowCount) continue;
+      const name = first(q.name);
+      await resend({ to: [q.email], reply_to: REPLY_TO(), subject: 'How Did We Do, ' + name + '?',
+        html: box('Thank you, ' + esc(name) + '!', [
+          'We loved making your order <b>#' + q.id + '</b>. If you are happy with how it came out, a quick Google review helps a small Leonardo shop more than anything.',
+          'It takes about 30 seconds. One or two lines about what we made for you is perfect.'], ['Leave a Google review', REVIEW_URL]),
+        text: 'Hi ' + name + ',\n\nThank you! We loved making your order #' + q.id + '. If you are happy with how it came out, a quick Google review helps a small Leonardo shop more than anything. It takes about 30 seconds:\n' + REVIEW_URL +
+          '\n\nSomething not right? Reply to this email and we will make it right.\n\nCan\'t Wait to Cre8\n37 Center Ave, Leonardo, NJ 07737' }).catch((e) => console.error('cre8pay: review email', e.message));
+    }
+  } catch (e) { console.error('cre8pay: review sweep', e.message); }
+}
+
 function routes(app, pool, ADMIN_KEY) {
+  const rt = setInterval(() => reviewSweep(pool), 60 * 60 * 1000); if (rt.unref) rt.unref();
+  setTimeout(() => reviewSweep(pool), 90 * 1000).unref();
+
   app.post('/api/admin/cre8/quotes/:id/payment', async (req, res) => {
     if (!ADMIN_KEY || req.get('x-admin-key') !== ADMIN_KEY) return res.status(401).json({ error: 'unauthorized' });
     const b = req.body || {}, which = b.which === 'final' ? 'final' : 'deposit';
@@ -165,4 +193,4 @@ function routes(app, pool, ADMIN_KEY) {
   });
 }
 
-module.exports = { routes, markQuotePaid };
+module.exports = { routes, markQuotePaid, reviewSweep };

@@ -134,7 +134,8 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
         '<div class="row" style="margin-top:8px"><button data-pay="final">' + (p.final_sent ? 'Resend' : 'Email') + ' Final 50% Link (' + $m(fin) + ')</button></div>' +
         (p.final_sent ? '<div class="sent">Final link sent ' + when(p.final_sent) + '. Not paid yet.</div>' : '');
     } else {
-      h += '<div class="sent" style="color:var(--ok)">Paid in full: ' + $m(tot) + ' (deposit ' + when(p.deposit_paid) + ', final ' + when(p.final_paid) + ').</div>';
+      h += '<div class="sent" style="color:var(--ok)">Paid in full: ' + $m(tot) + ' (deposit ' + when(p.deposit_paid) + ', final ' + when(p.final_paid) + ').</div>' +
+        '<div class="sent">' + ((q.details || {}).review_asked ? 'Google review request sent ' + when(q.details.review_asked) + '.' : 'Google review request goes out automatically 1 day after the final payment.') + '</div>';
     }
     return h + '</div>';
   }
