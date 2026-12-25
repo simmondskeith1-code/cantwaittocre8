@@ -526,6 +526,7 @@
   /* ---------- inventory ---------- */
   var INV = { items: [], log: [], cats: [], cat: 'All', open: 0 };
   function money(n){ return '$' + Number(n || 0).toFixed(2); }
+  function each(n){ var v = Number(n || 0), t = v.toFixed(2); return '$' + (Math.abs(v - Number(t)) > 0.00005 ? String(Number(v.toFixed(4))) : t); }
   function invLabel(i){ return [i.color, i.size].filter(Boolean).join(' / ') || 'No color or size'; }
   function isLow(i){ return i.qty === 0 || (i.low_at != null && i.qty <= i.low_at); }
   function loadInv(){
@@ -557,7 +558,7 @@
       var g = groups[k], n = g.reduce(function(a, i){ return a + i.qty; }, 0);
       return '<div class="inv-g"><div class="inv-gh"><b>' + esc(g[0].item) + '</b><span>' + esc(g[0].category) + ' · ' + n + ' on hand</span></div>' + g.map(function(i){
         var cls = i.qty === 0 ? 'out' : isLow(i) ? 'low' : '';
-        return '<div class="inv-r ' + cls + '"><div class="lbl">' + esc(invLabel(i)) + '<small>' + (i.unit_cost != null ? money(i.unit_cost) + ' each' : 'Cost not set') + (i.qty === 0 ? ' · Out' : isLow(i) ? ' · Low' : '') + (i.notes ? ' · ' + esc(i.notes) : '') + '</small></div>' +
+        return '<div class="inv-r ' + cls + '"><div class="lbl">' + esc(invLabel(i)) + '<small>' + (i.unit_cost != null ? each(i.unit_cost) + ' each' : 'Cost not set') + (i.qty === 0 ? ' · Out' : isLow(i) ? ' · Low' : '') + (i.notes ? ' · ' + esc(i.notes) : '') + '</small></div>' +
           '<div class="stp"><button type="button" data-idelta="' + i.id + ':-1" aria-label="One less ' + esc(i.item + ' ' + invLabel(i)) + '">−</button><input type="number" min="0" inputmode="numeric" value="' + i.qty + '" data-iqty="' + i.id + '" aria-label="Count"><button type="button" data-idelta="' + i.id + ':1" aria-label="One more">+</button><button type="button" class="more" data-iedit="' + i.id + '">Edit</button></div>' +
           (INV.open === i.id ? '<div class="inv-edit" data-ibox="' + i.id + '"><label>Item<input data-f="item" value="' + esc(i.item) + '"></label><label>Color<input data-f="color" value="' + esc(i.color) + '"></label><label>Size<input data-f="size" value="' + esc(i.size) + '"></label>' +
             '<label>Category<select data-f="category">' + INV.cats.map(function(c){ return '<option' + (c === i.category ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></label>' +

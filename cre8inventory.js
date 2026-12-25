@@ -25,6 +25,27 @@ const SEEDS = {
 // One-time fixes to rows already in the table, each run once by name.
 const FIXES = {
   'white-gildan-2026-12-24': ["UPDATE cre8_inventory SET color='White', updated=now() WHERE item IN ('Gildan Softstyle Tee','Gildan Light Cotton Tee') AND color=''"],
+  // Keith's Dec 24 counts: magnets $12.99/100 and 16 used; Scotch $33.86/50 down to 46; Avery $17.98/50, 50 on hand
+  'costs-laminate-2026-12-24': [
+    'ALTER TABLE cre8_inventory ALTER COLUMN unit_cost TYPE NUMERIC(10,4)',
+    async (pool) => {
+      const set = async (where, args, f) => {
+        const cur = (await pool.query('SELECT * FROM cre8_inventory WHERE ' + where + ' ORDER BY id LIMIT 1', args)).rows[0];
+        if (!cur) return null;
+        const qty = f.qty(cur.qty), item = f.item || cur.item;
+        await pool.query('UPDATE cre8_inventory SET item=$2, qty=$3, unit_cost=$4, updated=now() WHERE id=$1', [cur.id, item, qty, f.cost]);
+        if (qty !== cur.qty) await pool.query('INSERT INTO cre8_inventory_log (item_id,label,change,qty_after) VALUES ($1,$2,$3,$4)', [cur.id, item, qty - cur.qty, qty]);
+        return cur;
+      };
+      await set("item='Magnets'", [], { qty: (q) => Math.max(0, q - 16), cost: 0.1299 });
+      await set("item IN ('Laminating sheets','Scotch laminating sheets')", [], { item: 'Scotch laminating sheets', qty: () => 46, cost: 0.6772 });
+      const has = await pool.query("SELECT 1 FROM cre8_inventory WHERE item='Avery laminating sheets'");
+      if (!has.rowCount) {
+        const r = await pool.query("INSERT INTO cre8_inventory (category,item,qty,unit_cost) VALUES ('Stickers and paper','Avery laminating sheets',50,0.3596) RETURNING id");
+        await pool.query("INSERT INTO cre8_inventory_log (item_id,label,change,qty_after) VALUES ($1,'Avery laminating sheets',50,50)", [r.rows[0].id]);
+      }
+    },
+  ],
 };
 
 const SIZE_ORDER = ['YS', 'YM', 'YL', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', 'OS'];
@@ -41,7 +62,7 @@ async function ensure(pool) {
   await pool.query(`CREATE TABLE IF NOT EXISTS cre8_inventory_seeds (name TEXT PRIMARY KEY, at TIMESTAMPTZ NOT NULL DEFAULT now())`);
   for (const [name, sqls] of Object.entries(FIXES)) {
     const claim = await pool.query('INSERT INTO cre8_inventory_seeds (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name', [name]);
-    if (claim.rowCount) for (const q of sqls) await pool.query(q);
+    if (claim.rowCount) for (const q of sqls) await (typeof q === 'function' ? q(pool) : pool.query(q));
   }
   for (const [name, rows] of Object.entries(SEEDS)) {
     const claim = await pool.query('INSERT INTO cre8_inventory_seeds (name) VALUES ($1) ON CONFLICT DO NOTHING RETURNING name', [name]);
