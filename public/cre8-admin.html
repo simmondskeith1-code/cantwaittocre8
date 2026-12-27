@@ -250,12 +250,12 @@ else if(!/[?&]standalone=1/.test(location.search)){location.replace(/^hq\./.test
         return;
       }
       if (which === 'manual_deposit') {
-        var via = prompt('First 50% of $' + (parseFloat(total) / 2).toFixed(2) + ' (total $' + parseFloat(total).toFixed(2) + ') already paid. How did they pay? (Zelle, Venmo, cash, card)', 'Zelle');
+        var via = prompt('First 50% of $' + (parseFloat(total) / 2).toFixed(2) + ' (total $' + parseFloat(total).toFixed(2) + ') already paid. How did they pay? (Zelle, Venmo, cash, card)' + (qq.email ? ' They will get a thank-you email.' : ''), 'Zelle');
         if (via === null) return;
         t.disabled = true;
         fetch('/api/admin/cre8/quotes/' + id + '/payment', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': KEY }, body: JSON.stringify({ which: 'manual_deposit', total: total, via: via }) })
           .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message || 'Could not save'); return j; }); })
-          .then(function () { flash('Deposit recorded'); load(); }).catch(function (er) { t.disabled = false; flash(er.message); });
+          .then(function () { flash(qq.email ? 'Deposit recorded, thank-you sent' : 'Deposit recorded'); load(); }).catch(function (er) { t.disabled = false; flash(er.message); });
         return;
       }
       var pp = (qq.details || {}).payment || {}, tc = which === 'deposit' ? Math.round(parseFloat(total) * 100) : pp.total_cents, half = which === 'deposit' ? Math.round(tc / 2) : tc - Math.round(tc / 2);

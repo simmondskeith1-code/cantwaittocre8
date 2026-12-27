@@ -43,7 +43,7 @@ function box(title, paras, cta) {
     '<div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#ff3d7f;font-weight:700">Can\'t Wait to Cre8</div>' +
     '<h1 style="margin:6px 0 14px;font-size:26px">' + title + '</h1>' + paras.map((p) => '<p style="margin:0 0 14px">' + p + '</p>').join('') +
     (cta ? '<p style="margin:6px 0 18px"><a href="' + esc(cta[1]) + '" style="display:inline-block;background:#111;color:#fff;padding:13px 22px;border-radius:10px;text-decoration:none;font-weight:700">' + esc(cta[0]) + '</a></p>' : '') +
-    '<p style="margin:0;color:#666;font-size:14px">Questions? Reply to this email, or call or text 732-720-9211.<br>37 Center Ave, Leonardo, NJ 07737</p></div></div>';
+    '<p style="margin:0;color:#666;font-size:14px">Questions? Reply to this email, or call or text <span style="white-space:nowrap">732-720-9211</span>.<br>37 Center Ave, Leonardo, NJ 07737</p></div></div>';
 }
 
 async function loadByToken(pool, id, token) {
@@ -54,6 +54,26 @@ async function loadByToken(pool, id, token) {
 async function savePay(pool, id, pay, status) {
   await pool.query("UPDATE cre8_quotes SET details = jsonb_set(details, '{payment}', $2::jsonb)" + (status ? ', status = $3' : '') + ' WHERE id = $1',
     status ? [id, JSON.stringify(pay), status] : [id, JSON.stringify(pay)]);
+}
+
+// Warm thank-you to the customer as soon as the 50% deposit is in (Stripe or recorded by hand). Sent once per order.
+async function thankDeposit(pool, q, pay) {
+  if (!q.email) return;
+  const claimed = await pool.query("UPDATE cre8_quotes SET details = jsonb_set(details, '{deposit_thanked}', to_jsonb(now()::text)) WHERE id = $1 AND details->>'deposit_thanked' IS NULL", [q.id]);
+  if (!claimed.rowCount) return;
+  const a = amounts(pay), name = first(q.name);
+  const paras = [
+    'Thank you for shopping with us! Your 50% deposit of <b>' + money(a.deposit) + '</b> is in, and we are so happy to Cre8 with you.',
+    'Your order <b>#' + q.id + '</b> is officially on our schedule. Here is what happens next:',
+    '1. We get to work and email you when your project is started.<br>2. We email you again the moment it is ready.<br>3. The remaining <b>' + money(a.final) + '</b> is due at pickup or before we ship.',
+    'Picking a small local shop means a lot to us. We will take good care of this one.',
+    'Keith<br>Can\'t Wait to Cre8'];
+  await resend({ to: [q.email], reply_to: REPLY_TO(), subject: 'We\'re So Happy To Cre8 With You, ' + name + '!',
+    html: box('Thank you, ' + esc(name) + '!', paras),
+    text: 'Hi ' + name + ',\n\nThank you for shopping with us! Your 50% deposit of ' + money(a.deposit) + ' is in, and we are so happy to Cre8 with you.\n\n' +
+      'Your order #' + q.id + ' is officially on our schedule. Here is what happens next:\n1. We get to work and email you when your project is started.\n2. We email you again the moment it is ready.\n3. The remaining ' + money(a.final) + ' is due at pickup or before we ship.\n\n' +
+      'Picking a small local shop means a lot to us. We will take good care of this one.\n\nKeith\nCan\'t Wait to Cre8\n37 Center Ave, Leonardo, NJ 07737\nCall or text 732-720-9211' })
+    .catch((e) => console.error('cre8pay: deposit thank-you', e.message));
 }
 
 // Called by the Stripe webhook (and the return trip) once Checkout is paid
@@ -70,6 +90,7 @@ async function markQuotePaid(pool, id, which, sessionId) {
   await resend({ to: [NOTIFY()], subject: (which === 'final' ? 'Final payment' : 'Deposit') + ' paid: Quote #' + q.id + ' ' + who + ' (' + money(amt) + ')',
     html: box('Payment in', [esc(who) + ' paid the ' + (which === 'final' ? 'final 50%' : '50% deposit') + ' of <b>' + money(amt) + '</b> on quote #' + q.id + ' through Stripe.'], ['Open Cre8 HQ', 'https://hq.cantwaittocre8.com/#quotes']),
     text: who + ' paid the ' + (which === 'final' ? 'final 50%' : '50% deposit') + ' of ' + money(amt) + ' on quote #' + q.id + ' through Stripe.' }).catch(() => {});
+  if (which === 'deposit') await thankDeposit(pool, q, pay);
 }
 
 // One day after the final 50% is paid, ask for a Google review (once per order)
@@ -130,7 +151,8 @@ function routes(app, pool, ADMIN_KEY) {
         if (!Number.isFinite(total) || total < 100 || total > 5000000) return res.status(400).json({ error: 'bad_total', message: 'Enter the order total in dollars.' });
         pay.total_cents = total; pay.deposit_paid = new Date().toISOString(); pay.deposit_via = String(b.via || 'outside Stripe').slice(0, 40);
         await savePay(pool, q.id, pay, ['new', 'quoted'].includes(q.status) ? 'approved' : null);
-        return res.json({ ok: true, payment: pay });
+        await thankDeposit(pool, q, pay);
+        return res.json({ ok: true, payment: pay, thanked: !!q.email });
       } catch (e) { console.error('cre8pay: manual', e.message); return res.status(500).json({ error: 'failed', message: 'Could not record the deposit.' }); }
     }
     try {
