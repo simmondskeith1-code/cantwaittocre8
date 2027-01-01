@@ -21,6 +21,12 @@ const SEEDS = {
     ['Magnets', 'Magnets', '', '', 200, null],
   ],
   'laminate-2026-12-24': [['Stickers and paper', 'Laminating sheets', '', '', 80, null]],
+  // Keith's count Jan 1: Made Blanks tees
+  'made-blanks-2027-01-01': [
+    ['Shirts', 'Made Blanks Tee', 'Black', 'S', 2, null], ['Shirts', 'Made Blanks Tee', 'Black', 'M', 3, null],
+    ['Shirts', 'Made Blanks Tee', 'Black', 'L', 2, null], ['Shirts', 'Made Blanks Tee', 'Black', 'XL', 1, null],
+    ['Shirts', 'Made Blanks Tee', 'White', 'S', 1, null], ['Shirts', 'Made Blanks Tee', 'White', 'L', 1, null],
+  ],
 };
 // One-time fixes to rows already in the table, each run once by name.
 const FIXES = {
