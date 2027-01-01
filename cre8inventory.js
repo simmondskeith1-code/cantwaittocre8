@@ -21,6 +21,11 @@ const SEEDS = {
     ['Magnets', 'Magnets', '', '', 200, null],
   ],
   'laminate-2026-12-24': [['Stickers and paper', 'Laminating sheets', '', '', 80, null]],
+  // Keith's count Jan 1: Next Level cotton blend tees, $3.58 each
+  'next-level-2027-01-01': [
+    ['Shirts', 'Next Level Cotton Blend Tee', 'Black', 'M', 4, 3.58], ['Shirts', 'Next Level Cotton Blend Tee', 'Black', 'XL', 2, 3.58],
+    ['Shirts', 'Next Level Cotton Blend Tee', 'White', 'XL', 2, 3.58],
+  ],
   // Keith's count Jan 1: Made Blanks tees
   'made-blanks-2027-01-01': [
     ['Shirts', 'Made Blanks Tee', 'Black', 'S', 2, 4.27], ['Shirts', 'Made Blanks Tee', 'Black', 'M', 3, 4.27],
