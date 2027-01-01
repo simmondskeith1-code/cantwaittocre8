@@ -25,7 +25,7 @@ const SEEDS = {
   'made-blanks-2027-01-01': [
     ['Shirts', 'Made Blanks Tee', 'Black', 'S', 2, 4.27], ['Shirts', 'Made Blanks Tee', 'Black', 'M', 3, 4.27],
     ['Shirts', 'Made Blanks Tee', 'Black', 'L', 2, 4.27], ['Shirts', 'Made Blanks Tee', 'Black', 'XL', 1, 4.27],
-    ['Shirts', 'Made Blanks Tee', 'White', 'S', 1, 4.27], ['Shirts', 'Made Blanks Tee', 'White', 'L', 1, null],
+    ['Shirts', 'Made Blanks Tee', 'White', 'S', 1, 4.27], ['Shirts', 'Made Blanks Tee', 'White', 'L', 1, 4.27],
   ],
 };
 // One-time fixes to rows already in the table, each run once by name.
