@@ -23,13 +23,14 @@ const SEEDS = {
   'laminate-2026-12-24': [['Stickers and paper', 'Laminating sheets', '', '', 80, null]],
   // Keith's count Jan 1: Made Blanks tees
   'made-blanks-2027-01-01': [
-    ['Shirts', 'Made Blanks Tee', 'Black', 'S', 2, null], ['Shirts', 'Made Blanks Tee', 'Black', 'M', 3, null],
-    ['Shirts', 'Made Blanks Tee', 'Black', 'L', 2, null], ['Shirts', 'Made Blanks Tee', 'Black', 'XL', 1, null],
-    ['Shirts', 'Made Blanks Tee', 'White', 'S', 1, null], ['Shirts', 'Made Blanks Tee', 'White', 'L', 1, null],
+    ['Shirts', 'Made Blanks Tee', 'Black', 'S', 2, 4.27], ['Shirts', 'Made Blanks Tee', 'Black', 'M', 3, 4.27],
+    ['Shirts', 'Made Blanks Tee', 'Black', 'L', 2, 4.27], ['Shirts', 'Made Blanks Tee', 'Black', 'XL', 1, 4.27],
+    ['Shirts', 'Made Blanks Tee', 'White', 'S', 1, 4.27], ['Shirts', 'Made Blanks Tee', 'White', 'L', 1, null],
   ],
 };
 // One-time fixes to rows already in the table, each run once by name.
 const FIXES = {
+  'made-blanks-cost-2027-01-01': ["UPDATE cre8_inventory SET unit_cost=4.27, updated=now() WHERE item='Made Blanks Tee' AND unit_cost IS NULL"],
   'white-gildan-2026-12-24': ["UPDATE cre8_inventory SET color='White', updated=now() WHERE item IN ('Gildan Softstyle Tee','Gildan Light Cotton Tee') AND color=''"],
   // Keith's Dec 24 counts: magnets $12.99/100 and 16 used; Scotch $33.86/50 down to 46; Avery $17.98/50, 50 on hand
   'costs-laminate-2026-12-24': [
